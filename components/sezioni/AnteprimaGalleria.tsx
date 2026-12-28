@@ -12,7 +12,7 @@ export const anteprimaGalleriaDefault: AnteprimaGalleriaProps = {
 
 export default function AnteprimaGalleria({ titolo, testo, bottone, eventi }: AnteprimaGalleriaProps & { eventi: MediaSection[] }) {
   return (
-    <section className="py-24 md:py-32" style={{ background: 'linear-gradient(180deg, #080808 0%, #120505 100%)' }}>
+    <section className="py-24 md:py-32" style={{ background: 'linear-gradient(180deg, rgb(var(--c-sfondo)) 0%, #120505 100%)' }}>
       <div className="max-w-6xl mx-auto px-5">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-xl">

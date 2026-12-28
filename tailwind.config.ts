@@ -9,29 +9,30 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg:      '#080808',
-        surface: '#111111',
+        bg:      'rgb(var(--c-sfondo) / <alpha-value>)',
+        surface: 'rgb(var(--c-superficie) / <alpha-value>)',
         border:  '#222222',
         red: {
-          DEFAULT: '#B22222',
+          DEFAULT: 'rgb(var(--c-rosso) / <alpha-value>)',
           light:   '#CC3333',
           dark:    '#8B1A1A',
         },
         gold: {
-          DEFAULT: '#C9A84C',
+          DEFAULT: 'rgb(var(--c-oro) / <alpha-value>)',
           light:   '#E2C170',
           dark:    '#9A7A28',
         },
-        cream: '#F0EBE0',
-        muted: '#7A6A58',
+        cream: 'rgb(var(--c-crema) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
         blue: {
-          band:    '#3B82F6',
+          band:    'rgb(var(--c-blu) / <alpha-value>)',
           bandark: '#1D4ED8',
         },
       },
+      borderRadius: { md: 'var(--raggio)' },
       fontFamily: {
-        display: ['var(--font-playfair)', 'serif'],
-        body:    ['var(--font-garamond)', 'serif'],
+        display: ['var(--f-titoli)'],
+        body:    ['var(--f-testo)'],
         ui:      ['var(--font-cinzel)', 'serif'],
       },
       animation: {

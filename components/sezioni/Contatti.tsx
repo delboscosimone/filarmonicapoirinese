@@ -23,7 +23,7 @@ export default function Contatti({ titolo, testo, titoloLibero, contatti }: Cont
 
         {contatti.length > 0 && (
           <div className="mt-14">
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.4rem', color: '#F0EBE0' }} className="mb-5">{titoloLibero}</h3>
+            <h3 style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.4rem', color: 'rgb(var(--c-crema))' }} className="mb-5">{titoloLibero}</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {contatti.map(c => (
                 <a key={c.id} href={whatsappUrl(c.phone, c.message)} target="_blank" rel="noopener noreferrer"
@@ -33,7 +33,7 @@ export default function Contatti({ titolo, testo, titoloLibero, contatti }: Cont
                     <WhatsappLogo size={26} weight="fill" />
                   </span>
                   <span>
-                    <span className="block" style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.15rem', color: '#F0EBE0' }}>{c.name}</span>
+                    <span className="block" style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.15rem', color: 'rgb(var(--c-crema))' }}>{c.name}</span>
                     {c.role && <span className="block text-muted" style={{ fontSize: '0.98rem' }}>{c.role}</span>}
                   </span>
                 </a>

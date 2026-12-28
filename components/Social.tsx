@@ -6,7 +6,7 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/filarmonicapoirinese/';
 export default function Social({ titolo = 'Seguici' }: { titolo?: string }) {
   return (
     <div className="text-center">
-      <p className="mb-4 text-cream/70" style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.35rem' }}>{titolo}</p>
+      <p className="mb-4 text-cream/70" style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.35rem' }}>{titolo}</p>
       <div className="flex flex-wrap gap-3 justify-center">
         <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-social">
           <FacebookLogo size={22} weight="fill" /> Facebook

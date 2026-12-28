@@ -23,23 +23,23 @@ export default function Hero(p: HeroProps) {
   return (
     <section id="home"
       className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden noise px-5 pt-20 pb-16"
-      style={{ background: 'radial-gradient(ellipse at 50% 35%, #2a0707 0%, #080808 68%)' }}>
+      style={{ background: 'radial-gradient(ellipse at 50% 35%, #2a0707 0%, rgb(var(--c-sfondo)) 68%)' }}>
       <div className="anim-fade relative z-10">
         <Image src="/logo-filarmonica-trasparente.png" alt="Stemma della Filarmonica Poirinese" width={138} height={150} priority />
       </div>
       <p className="anim-fade-up anim-d2 relative z-10 mt-6 text-gold"
-        style={{ fontFamily: 'EB Garamond, serif', fontStyle: 'italic', fontSize: '1.2rem' }}>
+        style={{ fontFamily: 'var(--f-testo)', fontStyle: 'italic', fontSize: '1.2rem' }}>
         {p.sopratitolo}
       </p>
       <h1 className="anim-fade-up anim-d3 relative z-10 text-center mt-2"
-        style={{ fontFamily: 'Playfair Display, serif', fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em',
-          fontSize: 'clamp(3.2rem, 13vw, 8.5rem)', color: '#F0EBE0' }}>
+        style={{ fontFamily: 'var(--f-titoli)', fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em',
+          fontSize: 'calc(clamp(3.2rem, 13vw, 8.5rem) * var(--scala-titoli))', color: 'rgb(var(--c-crema))' }}>
         {p.titolo1}
         <br />
-        <em style={{ color: '#B22222' }}>{p.titolo2}</em>
+        <em style={{ color: 'rgb(var(--c-rosso))' }}>{p.titolo2}</em>
       </h1>
       <p className="anim-fade-up anim-d4 relative z-10 mt-8 max-w-xl text-center text-cream/75"
-        style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.2rem', lineHeight: 1.6 }}>
+        style={{ fontFamily: 'var(--f-testo)', fontSize: '1.2rem', lineHeight: 1.6 }}>
         {p.testo}
       </p>
       <div className="anim-fade-up anim-d5 relative z-10 mt-10 flex flex-wrap gap-4 justify-center">

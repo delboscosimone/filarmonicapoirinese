@@ -35,8 +35,8 @@ export default function ChiSiamo({ titolo, testo, direttore }: ChiSiamoProps & {
           {dati.map(({ Icona, valore, label }) => (
             <div key={label} className="bg-bg p-6 flex flex-col gap-3">
               <Icona size={34} weight="light" className="text-gold" aria-hidden="true" />
-              <dd style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.35rem', color: '#F0EBE0', lineHeight: 1.2 }}>{valore}</dd>
-              <dt className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1rem' }}>{label}</dt>
+              <dd style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.35rem', color: 'rgb(var(--c-crema))', lineHeight: 1.2 }}>{valore}</dd>
+              <dt className="text-muted" style={{ fontFamily: 'var(--f-testo)', fontSize: '1rem' }}>{label}</dt>
             </div>
           ))}
         </dl>

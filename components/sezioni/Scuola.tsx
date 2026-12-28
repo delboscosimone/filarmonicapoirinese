@@ -11,7 +11,7 @@ export const scuolaDefault: ScuolaProps = {
 export default function Scuola(p: ScuolaProps) {
   return (
     <section id="scuola" className="py-24 md:py-32 relative overflow-hidden scroll-mt-16"
-      style={{ background: 'radial-gradient(ellipse at 15% 0%, #1f0606 0%, #080808 60%)' }}>
+      style={{ background: 'radial-gradient(ellipse at 15% 0%, #1f0606 0%, rgb(var(--c-sfondo)) 60%)' }}>
       <div className="max-w-6xl mx-auto px-5">
         <div className="max-w-2xl">
           <h2 className="titolo-sezione mb-6">{p.titolo}</h2>
@@ -23,7 +23,7 @@ export default function Scuola(p: ScuolaProps) {
               <a href={`#contatti`} data-strumento={nome}
                 className="strumento flex flex-col items-center justify-center gap-3 aspect-[5/4] rounded-md border border-border bg-surface/60 text-gold">
                 <IconaStrumento nome={nome} size={42} />
-                <span style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.1rem', color: '#F0EBE0' }}>{nome}</span>
+                <span style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.1rem', color: 'rgb(var(--c-crema))' }}>{nome}</span>
               </a>
             </li>
           ))}

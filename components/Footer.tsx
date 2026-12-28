@@ -11,7 +11,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={40} height={44} />
               <div>
-                <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.7rem', letterSpacing: '0.2em', color: '#C9A84C' }}>
+                <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.7rem', letterSpacing: '0.2em', color: 'rgb(var(--c-oro))' }}>
                   FILARMONICA POIRINESE
                 </p>
                 <p className="text-muted text-sm">Est. 1810</p>
@@ -25,7 +25,7 @@ export default function Footer() {
 
           {/* Links */}
           <div>
-            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: '#C9A84C' }} className="mb-4 uppercase">
+            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: 'rgb(var(--c-oro))' }} className="mb-4 uppercase">
               Il sito
             </p>
             <ul className="flex flex-col gap-2">
@@ -48,7 +48,7 @@ export default function Footer() {
 
           {/* Social */}
           <div>
-            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: '#C9A84C' }} className="mb-4 uppercase">
+            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: 'rgb(var(--c-oro))' }} className="mb-4 uppercase">
               Seguici
             </p>
             <div className="flex flex-col gap-3">

@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import { supabaseAdmin, supabase } from '@/lib/supabase';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // La bozza dell'editor la vede solo l'admin
+  const token = request.cookies.get('admin-token')?.value;
+  const admin = !!token && verifyToken(token);
   try {
     const { data } = await supabase.from('site_settings').select('*');
     const settings: Record<string, unknown> = {};
     for (const row of data ?? []) {
+      if (!admin && row.key.endsWith('_bozza')) continue;
       settings[row.key] = row.value;
     }
     return NextResponse.json(settings);

@@ -103,7 +103,7 @@ export default function QRShare({ url, title }: Props) {
               }
             </div>
 
-            <p style={{ fontFamily: 'EB Garamond, serif', fontStyle: 'italic', color: '#7A6A58', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
+            <p style={{ fontFamily: 'var(--f-testo)', fontStyle: 'italic', color: '#7A6A58', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
               Scansiona per aprire questa pagina. Stampalo per condividerlo all&apos;evento.
             </p>
 

@@ -239,6 +239,18 @@ export default function AdminPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-10">
+        {/* Editor visuale */}
+        <div className="mb-10 rounded-md border border-gold/40 bg-surface p-6 flex flex-col md:flex-row md:items-center gap-5 justify-between">
+          <div>
+            <h2 style={{fontFamily:'var(--f-titoli)',fontSize:'1.5rem',color:'rgb(var(--c-crema))'}}>Modifica la homepage</h2>
+            <p className="text-muted mt-1" style={{fontSize:'1rem'}}>Testi, sezioni, colori e caratteri. Le modifiche restano in bozza finché non premi Pubblica.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a href="/admin/editor" className="btn-red">Apri l’editor</a>
+            <a href="/admin/editor?modo=naviga" className="btn-outline">Naviga e modifica</a>
+          </div>
+        </div>
+
         {/* Tabs */}
         <div className="flex gap-1 mb-10 border-b border-border">
           {[{key:'media',label:'Sezioni Media'},{key:'settings',label:'Impostazioni Sito'}].map(t=>(

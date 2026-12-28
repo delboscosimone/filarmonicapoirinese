@@ -67,7 +67,7 @@ function isYouTube(url: string) {
 
 function TitoloBlocco({ Icona, children }: { Icona: typeof Images; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 mb-6" style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.6rem', color: '#F0EBE0' }}>
+    <h2 className="flex items-center gap-3 mb-6" style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.6rem', color: 'rgb(var(--c-crema))' }}>
       <Icona size={28} weight="light" className="text-gold" aria-hidden="true" />
       {children}
     </h2>
@@ -89,19 +89,19 @@ export default async function MediaPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen" style={{ background: 'radial-gradient(ellipse at 50% 0%, #2a0707 0%, #080808 55%)' }}>
+      <main className="min-h-screen" style={{ background: 'radial-gradient(ellipse at 50% 0%, #2a0707 0%, rgb(var(--c-sfondo)) 55%)' }}>
         <div className="max-w-4xl mx-auto px-5 pt-28 md:pt-32 pb-16">
           <Link href="/galleria" className="inline-flex items-center gap-2 text-cream/70 hover:text-cream transition-colors mb-8"
-            style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.05rem' }}>
+            style={{ fontFamily: 'var(--f-testo)', fontSize: '1.05rem' }}>
             <ArrowLeft size={18} /> Galleria
           </Link>
 
           {section.event_date && (
-            <p className="text-gold mb-2 first-letter:uppercase" style={{ fontFamily: 'EB Garamond, serif', fontStyle: 'italic', fontSize: '1.15rem' }}>
+            <p className="text-gold mb-2 first-letter:uppercase" style={{ fontFamily: 'var(--f-testo)', fontStyle: 'italic', fontSize: '1.15rem' }}>
               {formatData(section.event_date, true)}
             </p>
           )}
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontWeight: 700, fontSize: 'clamp(2.2rem, 6vw, 3.6rem)', color: '#F0EBE0', lineHeight: 1.08, letterSpacing: '-0.015em' }}>
+          <h1 style={{ fontFamily: 'var(--f-titoli)', fontWeight: 700, fontSize: 'calc(clamp(2.2rem, 6vw, 3.6rem) * var(--scala-titoli))', color: 'rgb(var(--c-crema))', lineHeight: 1.08, letterSpacing: '-0.015em' }}>
             {section.title}
           </h1>
           {section.description && (
@@ -111,7 +111,7 @@ export default async function MediaPage({ params }: Props) {
           {links.length === 0 ? (
             <div className="mt-12 text-center p-10 border border-dashed border-border rounded-md">
               <MusicNotes size={48} weight="thin" className="text-gold/50 mx-auto mb-4" />
-              <p className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.1rem' }}>
+              <p className="text-muted" style={{ fontFamily: 'var(--f-testo)', fontSize: '1.1rem' }}>
                 Foto e video di questo evento arrivano a breve.
               </p>
             </div>
@@ -134,7 +134,7 @@ export default async function MediaPage({ params }: Props) {
                           )}
                         </div>
                         <div className="p-4 flex items-center justify-between gap-3">
-                          <span style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.1rem', color: '#F0EBE0' }}>{link.label || 'Guarda le foto'}</span>
+                          <span style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.1rem', color: 'rgb(var(--c-crema))' }}>{link.label || 'Guarda le foto'}</span>
                           <span className="card-evento-invito shrink-0 rounded-full bg-red px-3 py-1 text-cream" style={{ fontSize: '0.95rem' }}>Apri album</span>
                         </div>
                       </a>
@@ -166,7 +166,7 @@ export default async function MediaPage({ params }: Props) {
                         return (
                           <div key={i}>
                             {link.label && (
-                              <p className="mb-3" style={{ fontFamily: 'Playfair Display, serif', color: '#F0EBE0', fontSize: '1.2rem' }}>{link.label}</p>
+                              <p className="mb-3" style={{ fontFamily: 'var(--f-titoli)', color: 'rgb(var(--c-crema))', fontSize: '1.2rem' }}>{link.label}</p>
                             )}
                             <div className="relative overflow-hidden rounded-md border border-border" style={{ aspectRatio: '16/9' }}>
                               <iframe src={`https://www.youtube.com/embed/${ytId}`} title={link.label || 'Video'} loading="lazy"

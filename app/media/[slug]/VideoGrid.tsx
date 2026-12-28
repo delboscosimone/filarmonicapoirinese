@@ -75,7 +75,7 @@ export default function VideoGrid({ links }: Props) {
                 <div style={{ padding: '0.5rem 0.6rem', borderTop: '1px solid #1a1a1a', background: '#0d0d0d' }}>
                   <p style={{
                     fontFamily: 'Cinzel, serif', fontSize: '0.55rem',
-                    letterSpacing: '0.08em', color: '#C9A84C',
+                    letterSpacing: '0.08em', color: 'rgb(var(--c-oro))',
                     margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   }}>
                     {link.label}
@@ -113,7 +113,7 @@ export default function VideoGrid({ links }: Props) {
               {modalVideo.label && (
                 <p style={{
                   fontFamily: 'Cinzel, serif', fontSize: '0.7rem',
-                  letterSpacing: '0.15em', color: '#C9A84C', margin: 0,
+                  letterSpacing: '0.15em', color: 'rgb(var(--c-oro))', margin: 0,
                 }}>
                   {modalVideo.label}
                 </p>
@@ -122,7 +122,7 @@ export default function VideoGrid({ links }: Props) {
                 onClick={() => setModalVideo(null)}
                 style={{
                   marginLeft: 'auto', background: 'none', border: '1px solid #333',
-                  borderRadius: '2px', color: '#F0EBE0', cursor: 'pointer',
+                  borderRadius: '2px', color: 'rgb(var(--c-crema))', cursor: 'pointer',
                   padding: '0.3rem 0.8rem', fontFamily: 'Cinzel, serif',
                   fontSize: '0.6rem', letterSpacing: '0.15em',
                 }}
@@ -151,8 +151,8 @@ export default function VideoGrid({ links }: Props) {
 
             <p style={{
               textAlign: 'center', marginTop: '0.75rem',
-              fontFamily: 'EB Garamond, serif', fontStyle: 'italic',
-              color: '#7A6A58', fontSize: '0.85rem',
+              fontFamily: 'var(--f-testo)', fontStyle: 'italic',
+              color: 'rgb(var(--c-muted))', fontSize: '0.85rem',
             }}>
               Tocca fuori dal video per chiuderlo
             </p>

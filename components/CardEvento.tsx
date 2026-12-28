@@ -40,20 +40,20 @@ export default function CardEvento({ evento: e, rapportoFisso = false }: { event
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
         <span className="card-evento-invito absolute left-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-red px-4 py-2 text-cream"
-          style={{ fontFamily: 'EB Garamond, serif', fontSize: '1rem' }}>
+          style={{ fontFamily: 'var(--f-testo)', fontSize: '1rem' }}>
           {video ? <Play size={16} weight="fill" /> : <Images size={16} weight="fill" />}
           {etichettaInvito(foto, video)}
         </span>
       </div>
       <div className="p-5">
         {e.event_date && (
-          <p className="text-gold mb-1" style={{ fontFamily: 'EB Garamond, serif', fontStyle: 'italic', fontSize: '1rem' }}>
+          <p className="text-gold mb-1" style={{ fontFamily: 'var(--f-testo)', fontStyle: 'italic', fontSize: '1rem' }}>
             {formatData(e.event_date)}
           </p>
         )}
-        <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.3rem', color: '#F0EBE0', lineHeight: 1.25 }}>{e.title}</h3>
+        <h3 style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.3rem', color: 'rgb(var(--c-crema))', lineHeight: 1.25 }}>{e.title}</h3>
         {e.description && (
-          <p className="text-muted mt-2 line-clamp-2" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1rem' }}>{e.description}</p>
+          <p className="text-muted mt-2 line-clamp-2" style={{ fontFamily: 'var(--f-testo)', fontSize: '1rem' }}>{e.description}</p>
         )}
       </div>
     </Link>

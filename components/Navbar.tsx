@@ -52,7 +52,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-5 flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-3" aria-label="Filarmonica Poirinese, home">
             <Image src="/logo-filarmonica-trasparente.png" alt="" width={33} height={36} />
-            <span style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.05rem', color: '#F0EBE0' }}>
+            <span style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.05rem', color: 'rgb(var(--c-crema))' }}>
               Filarmonica Poirinese
             </span>
           </Link>

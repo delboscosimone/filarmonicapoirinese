@@ -13,6 +13,8 @@ Repo: `github.com/delboscosimone/filarmonicapoirinese` — branch `main` = produ
 | typescript | 5.9.3 | `strict: true`, alias `@/*` → root |
 | tailwindcss | 3.4.19 | + postcss 8.5, autoprefixer 10.5 |
 | @supabase/supabase-js | 2.105.1 | database + storage |
+| @puckeditor/core | 0.24.3 | editor visuale drag & drop (MIT). Ex `@measured/puck`, ora deprecato |
+| @phosphor-icons/react | 2.1.10 | icone (import da `@phosphor-icons/react/dist/ssr`) |
 | qrcode | 1.5.4 | usato (import dinamico) per i QR PNG |
 | qrcode.react | 3.2.0 | **non usato** in nessun file |
 | Node (sviluppo locale) | 25.x | |
@@ -23,7 +25,7 @@ Repo: `github.com/delboscosimone/filarmonicapoirinese` — branch `main` = produ
 app/
   layout.tsx              Layout root: metadata SEO/OpenGraph, JSON-LD MusicGroup, font Google
   globals.css             Base, bottoni .btn-red/.btn-outline, animazioni, .ornament, .noise
-  page.tsx                Homepage (hero, Chi Siamo, Bandina, Attività, Galleria, Contatti WhatsApp) — force-dynamic, legge site_settings
+  page.tsx                Homepage: <Render> di Puck con la pagina pubblicata (o datiIniziali) — force-dynamic
   not-found.tsx           Pagina 404
   robots.ts               robots.txt (disallow /admin e /api/)
   sitemap.ts              sitemap.xml dinamica (home, galleria, eventi pubblicati)
@@ -32,7 +34,9 @@ app/
   media/[slug]/page.tsx   Pagina evento (destinazione QR): foto → altri link → video; generateMetadata per anteprime
   media/[slug]/QRShare.tsx  (client) Copia link, condividi, QR scaricabile
   media/[slug]/VideoGrid.tsx (client) Griglia miniature YouTube con modale
-  admin/page.tsx          (client) Pannello admin: login, CRUD sezioni, QR, impostazioni sito
+  admin/layout.tsx        metadata noindex per tutto /admin
+  admin/page.tsx          (client) Pannello admin: login, CRUD sezioni, QR, impostazioni sito, link all'editor
+  admin/editor/page.tsx   (client) Editor visuale Puck; ?modo=naviga = sito a tutta pagina + pannello a destra
   api/auth/route.ts       POST login → cookie admin-token
   api/auth/check/route.ts GET stato login
   api/logout/route.ts     POST cancella cookie
@@ -41,7 +45,15 @@ app/
   api/settings/route.ts   GET impostazioni, PUT salva impostazioni
   api/upload/route.ts     POST upload immagine nel bucket thumbnails
 components/
-  Navbar.tsx              (client) Barra fissa + menu mobile
+  Navbar.tsx              (client) Barra in alto (desktop) + menù in basso stile app (telefono); VOCI del menù
+  CardEvento.tsx          Card evento della galleria (formato della copertina, invito «Guarda…»)
+  ModuloIscrizione.tsx    (client) Modulo età/strumento → messaggio WhatsApp precompilato per un contatto
+  Social.tsx              Pulsanti Facebook e Instagram («Seguici»)
+  icone.tsx, strumenti.tsx Icone SVG fatte a mano (tromba, sax, flauto, clarinetto, percussioni) + elenco STRUMENTI
+  sezioni/*.tsx           Sezioni della homepage: ognuna esporta Props, xxxDefault e il componente (sono i blocchi dell'editor)
+  editor/config.tsx       Config Puck: blocchi, campi, categorie, root = tema; datiIniziali = homepage di partenza
+  editor/campi.tsx        (client) Campi personalizzati: colore e immagine (upload JPEG via /api/upload)
+  editor/dizionario.ts    Interfaccia dell'editor in italiano
   Footer.tsx              Footer con dati associazione (C.F., sede, email) e social
   ImageCropUpload.tsx     (client) Copertina: URL o upload con ritaglio (16:9, 4:3, 1:1, 3:4, 9:16) → /api/upload
   LinkImageUpload.tsx     (client) Anteprima per i link "foto", stesso ritaglio → /api/upload
@@ -49,9 +61,13 @@ lib/
   supabase.ts             Client `supabase` (anon) e `supabaseAdmin` (service role, fallback anon)
   auth.ts                 makeToken / verifyToken (sha256 di password + ADMIN_SECRET)
   types.ts                MediaLink, MediaSection, BandinaContact, SiteSettings, defaultSettings
+  tema.ts                 Tema (colori, font, scale) → variabili CSS; temaDefault; font Google extra
+  pagina.ts               getPaginaPubblicata (cache) e getTemaPubblicato, lette da layout e homepage
+  pagina-chiavi.ts        CHIAVE_PAGINA / CHIAVE_BOZZA (usate anche nel browser)
+  whatsapp.ts             whatsappUrl(phone, message)
 public/
-  logo-filarmonica.png    Logo (in realtà JPEG su sfondo nero → serve mixBlendMode 'screen')
-  logo-bandina.png        Logo Bandina (idem, JPEG)
+  logo-filarmonica-trasparente.png, logo-bandina-trasparente.png  Loghi su fondo trasparente (in uso)
+  logo-filarmonica.png, logo-bandina.png   Vecchi JPEG su fondo nero (non più usati)
   og-image.jpg            Immagine OpenGraph di default 1200×630
 supabase-schema.sql       Schema DB (vedi sotto: NON è completo)
 next.config.mjs           images.remotePatterns: *.supabase.co, *.googleusercontent.com
@@ -63,10 +79,13 @@ tailwind.config.ts        Palette e font (vedi Design)
 
 | Route | Tipo | Dati |
 |---|---|---|
-| `/` | server, `force-dynamic` | `site_settings` (direttore, contatti Bandina) via client anon |
+| `/` | server, `force-dynamic` | `site_settings.pagina_home` (Puck) + direttore, contatti, ultimi 3 eventi |
 | `/galleria` | server, `force-dynamic` | `media_sections` con `is_published = true`, ordinate per `event_date` desc |
-| `/media/[slug]` | server, `force-dynamic` | sezione per slug via client **anon** (vedi Problemi noti) |
-| `/admin` | client, statica | tutto via API; nessun link pubblico, protetta solo da password |
+| `/media/[slug]` | server, `force-dynamic` | sezione per slug via `supabaseAdmin` (anche non pubblicata, con noindex) |
+| `/admin` | client, statica | tutto via API; nessun link pubblico, protetta solo da password, noindex |
+| `/admin/editor` | client, statica | editor visuale; dati da `/api/settings` e `/api/media`, salva con `PUT /api/settings` |
+
+Il layout legge il tema pubblicato (`pagina_home.root.props`) e lo applica come variabili CSS su `<html>`: vale per tutte le pagine.
 
 ## API
 
@@ -81,7 +100,7 @@ Autenticazione admin = cookie `admin-token` (httpOnly, sameSite strict, secure i
 | `POST /api/media` | sì | JSON sezione (`title`, `slug` obbligatori, slug `^[a-z0-9-]+$`) | 201 sezione · 400 · 409 slug duplicato |
 | `PUT /api/media/[id]` | sì | JSON con i campi da cambiare | sezione aggiornata |
 | `DELETE /api/media/[id]` | sì | — | `{success}` |
-| `GET /api/settings` | no | — | oggetto `{ chiave: valore }` da `site_settings` |
+| `GET /api/settings` | no (admin vede anche le chiavi `*_bozza`) | — | oggetto `{ chiave: valore }` da `site_settings` |
 | `PUT /api/settings` | sì | JSON `{ chiave: valore, ... }` (upsert per chiave) | `{success}` |
 | `POST /api/upload` | sì | multipart `file` (JPEG già ritagliato dal browser) | `{ url }` pubblico nel bucket `thumbnails` |
 
@@ -95,7 +114,9 @@ Autenticazione admin = cookie `admin-token` (httpOnly, sameSite strict, secure i
 RLS attiva, policy `public_read`: SELECT solo `is_published = true`. Scritture solo via service role.
 
 **`site_settings`** — `key text pk`, `value jsonb`. Chiavi usate: `direttore` (stringa), `bandina_contacts`
-(array `{id, name, role, phone, message}`). RLS attiva, policy `public_read_settings`: SELECT per tutti.
+(array `{id, name, role, phone, message}`), `pagina_home` (dati Puck pubblicati: `root.props` = tema, `content` = blocchi),
+`pagina_home_bozza` (bozza salvata in automatico dall'editor). RLS attiva, policy `public_read_settings`: SELECT per tutti
+(quindi la bozza è leggibile con la chiave anon anche se l'API la nasconde: non metterci dati riservati).
 
 **Storage** — bucket pubblico `thumbnails`, file `thumbnail-<timestamp>.jpg`, scritti dal server col service role.
 
@@ -119,14 +140,29 @@ In locale servono tutte in `.env.local` (ignorato da git). Su Vercel: Settings �
 
 ## Design
 
-- Colori: nero `#080808` (bg), surface `#111111`, bordi `#222222`, rosso `#B22222`, oro `#C9A84C`,
-  crema `#F0EBE0`, muted `#7A6A58`, blu Bandina `#3B82F6`, verde WhatsApp `#25D166`. Sono in `tailwind.config.ts`
-  (`bg`, `surface`, `border`, `red`, `gold`, `cream`, `muted`, `blue-band`).
-- Font: Playfair Display (titoli), EB Garamond (testo), Cinzel (etichette/UI maiuscole con letter-spacing).
-- Loghi sempre con `style={{ mixBlendMode: 'screen' }}` (sono JPEG su fondo nero).
-- Stile: quasi tutto inline `style={{...}}` + utility Tailwind; bottoni `.btn-red` / `.btn-outline`;
-  ornamenti ♩ ❧ e divisori sottili; bordi quasi squadrati (`radius 2px`).
+- Colori di partenza: nero `#080808`, surface `#111111`, bordi `#222222`, rosso `#B22222`, oro `#C9A84C`,
+  crema `#F0EBE0`, muted `#7A6A58`, blu Bandina `#3B82F6`, verde WhatsApp `#25D166`.
+- **Colori e font passano da variabili CSS** (`--c-sfondo`, `--c-superficie`, `--c-crema`, `--c-rosso`, `--c-oro`, `--c-muted`,
+  `--c-blu` come terne RGB; `--f-titoli`, `--f-testo`, `--scala-titoli`, `--dim-testo`, `--raggio`), modificabili dall'editor.
+  Nel codice usare `rgb(var(--c-oro))`, `var(--f-titoli)` o le classi Tailwind (`bg`, `surface`, `red`, `gold`, `cream`,
+  `muted`, `blue-band`, `font-display`, `font-body`), mai gli esadecimali scritti a mano.
+- Font: Playfair Display (titoli), EB Garamond (testo), Cinzel solo nel pannello admin.
+- Loghi: PNG trasparenti, niente più `mixBlendMode`.
+- Niente emoji: icone Phosphor (peso `light`) o le SVG di `components/icone.tsx`.
+- Testi informali, in seconda persona; `**grassetto**` nei testi lunghi tramite `Paragrafi`.
+- Menù in basso sul telefono con margine sotto per la barra del browser (`.bottom-nav`).
 - Il form admin usa le classi `.admin-label` / `.admin-input` definite in `admin/page.tsx` (style jsx global).
+
+## Editor visuale (Puck)
+
+- `/admin/editor`: blocchi a sinistra (Sezioni pronte, Struttura, Testi, Elementi), pagina al centro con PC/tablet/telefono
+  e cornice del dispositivo, impostazioni a destra. Senza nessun blocco selezionato il pannello destro è «Stile del sito».
+- La bozza si salva da sola in `pagina_home_bozza` (1,5 s dopo l'ultima modifica); **Pubblica** scrive `pagina_home` e il sito
+  cambia subito (pagine dinamiche). «Scarta modifiche» rimette la bozza uguale alla pagina pubblicata.
+- Per aggiungere un blocco: componente in `components/sezioni/` (Props + default) e voce in `components/editor/config.tsx`.
+  Se si cambiano le props di un blocco esistente, le pagine già salvate hanno i vecchi nomi: mantenere compatibilità.
+- I dati veri (eventi, contatti, direttore) arrivano ai blocchi via `metadata` (`DatiSito`), sia nell'editor sia nella homepage.
+- Nell'editor l'anteprima è un iframe ma il codice gira nella finestra principale: la Navbar non vede lo scroll dell'iframe.
 
 ## Errori già risolti — NON reintrodurre
 

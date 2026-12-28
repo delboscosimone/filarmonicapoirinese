@@ -30,10 +30,10 @@ export default function Attivita({ titolo, voci }: AttivitaProps) {
                 <span className="flex items-center justify-center w-14 h-14 rounded-full border border-gold/40 text-gold row-span-2 md:row-span-1">
                   <Icona size={30} weight="light" aria-hidden="true" />
                 </span>
-                <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.3rem', color: '#F0EBE0', lineHeight: 1.25 }} className="md:pt-3">
+                <h3 style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.3rem', color: 'rgb(var(--c-crema))', lineHeight: 1.25 }} className="md:pt-3">
                   {v.titolo}
                 </h3>
-                <p className="text-cream/70 md:pt-3" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.08rem', lineHeight: 1.6 }}>
+                <p className="text-cream/70 md:pt-3" style={{ fontFamily: 'var(--f-testo)', fontSize: '1.08rem', lineHeight: 1.6 }}>
                   {v.testo}
                 </p>
               </li>

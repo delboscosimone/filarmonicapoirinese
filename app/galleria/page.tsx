@@ -45,10 +45,10 @@ export default async function GalleriaPage() {
       <Navbar />
       <main className="min-h-screen bg-bg">
         <header className="pt-32 pb-12 md:pt-40 md:pb-16 px-5"
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, #2a0707 0%, #080808 70%)' }}>
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, #2a0707 0%, rgb(var(--c-sfondo)) 70%)' }}>
           <div className="max-w-6xl mx-auto">
-            <h1 style={{ fontFamily: 'Playfair Display, serif', fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em',
-              fontSize: 'clamp(3rem, 10vw, 6.5rem)', color: '#F0EBE0' }}>
+            <h1 style={{ fontFamily: 'var(--f-titoli)', fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em',
+              fontSize: 'calc(clamp(3rem, 10vw, 6.5rem) * var(--scala-titoli))', color: 'rgb(var(--c-crema))' }}>
               Galleria
             </h1>
             <p className="testo-corrente text-cream/70 mt-5">
@@ -67,10 +67,10 @@ export default async function GalleriaPage() {
         <div className="max-w-6xl mx-auto px-5 pb-20">
           {sezioni.length === 0 ? (
             <div className="text-center py-20">
-              <p style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.6rem', color: '#F0EBE0' }} className="mb-3">
+              <p style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.6rem', color: 'rgb(var(--c-crema))' }} className="mb-3">
                 Stiamo caricando le foto
               </p>
-              <p className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.1rem' }}>
+              <p className="text-muted" style={{ fontFamily: 'var(--f-testo)', fontSize: '1.1rem' }}>
                 Torna tra qualche giorno, oppure seguici sui social per le novità.
               </p>
             </div>
@@ -78,9 +78,9 @@ export default async function GalleriaPage() {
             anni.map(([anno, eventi]) => (
               <section key={anno} id={`anno-${anno}`} className="scroll-mt-20 pt-10">
                 <h2 className="flex items-baseline gap-4 mb-8 border-b border-border pb-3"
-                  style={{ fontFamily: 'Playfair Display, serif', fontSize: 'clamp(2rem, 5vw, 3rem)', color: '#C9A84C' }}>
+                  style={{ fontFamily: 'var(--f-titoli)', fontSize: 'clamp(2rem, 5vw, 3rem)', color: 'rgb(var(--c-oro))' }}>
                   {anno}
-                  <span className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.05rem' }}>
+                  <span className="text-muted" style={{ fontFamily: 'var(--f-testo)', fontSize: '1.05rem' }}>
                     {eventi.length} {eventi.length === 1 ? 'evento' : 'eventi'}
                   </span>
                 </h2>
