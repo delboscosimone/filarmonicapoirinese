@@ -145,14 +145,23 @@ npm install          # dipendenze
 npm run dev          # sviluppo su http://localhost:3000 (serve .env.local)
 npm run build        # build di produzione: va eseguita dopo ogni modifica
 npm run start        # serve la build
+npm run typecheck    # tsc --noEmit
 ```
 
-- `npm run lint` è rotto: `next lint` non esiste più in Next 16 e ESLint non è configurato.
-- Senza `.env.local` la build fallisce con `supabaseUrl is required`. Per una prova senza segreti:
+- ESLint non è configurato (`next lint` non esiste più in Next 16): il controllo è `npm run typecheck` + build.
+- Senza `.env.local` la build fallisce con `supabaseUrl is required`. Per una prova senza segreti (dati vuoti):
   `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=x npm run build`.
-- La build riscrive `tsconfig.json` (target ES2017, `jsx: react-jsx`, include `.next/dev/types`): non committare
-  quella modifica per sbaglio insieme ad altro.
-- Deploy: push su `main` → Vercel in produzione. SQL: SQL Editor di Supabase, a mano.
+- `tsconfig.json` è già nella forma che Next 16 scrive da solo: se una build lo modifica di nuovo, va capito perché.
+- Deploy: push su `main` → Vercel in produzione. Esito del deploy leggibile da GitHub:
+  `gh api repos/delboscosimone/filarmonicapoirinese/deployments` e relativi `statuses`.
+- Gli URL `*.vercel.app` sono protetti da login Vercel: la verifica si fa su www.filarmonicapoirinese.it.
+- SQL: SQL Editor di Supabase, lo esegue Simone. Variabili: pannello Vercel, le imposta Simone.
+
+## Accessi (stato al 28/12/2026)
+
+- Repo di `delboscosimone`; da questo Mac `gh` è autenticato come `orentait`, collaboratore con permesso push.
+- Le CLI `vercel` e `supabase` del Mac sono collegate a Orenta, non a questo progetto: non usarle qui.
+- Progetto previsto in futuro sugli account della Filarmonica (GitHub, Vercel, Supabase): aggiornare questa sezione.
 
 ## Regole di lavoro
 
