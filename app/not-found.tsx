@@ -7,7 +7,7 @@ export default function NotFound() {
       className="min-h-screen flex flex-col items-center justify-center px-4"
       style={{ background: 'radial-gradient(ellipse at 50% 40%, #1a0505 0%, #080808 70%)' }}
     >
-      <Image src="/logo-filarmonica.png" alt="Logo" width={80} height={80} className="opacity-40 mb-8" />
+      <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={73} height={80} className="opacity-40 mb-8" />
       <p
         style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.4em', color: '#C9A84C' }}
         className="mb-4"

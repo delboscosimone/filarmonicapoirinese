@@ -1,5 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+
+// viewport-fit=cover serve per il menù in basso sugli iPhone con la barra home
+export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#080808' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.filarmonicapoirinese.it'),

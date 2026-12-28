@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { LinkSimple, ShareNetwork, QrCode, Check } from '@phosphor-icons/react/dist/ssr';
 
 interface Props {
   url: string;
@@ -46,7 +47,7 @@ export default function QRShare({ url, title }: Props) {
   return (
     <div>
       <p className="text-center mb-4" style={{ fontFamily: 'Cinzel, serif', fontSize: '0.6rem', letterSpacing: '0.25em', color: '#7A6A58' }}>
-        CONDIVIDI QUESTO EVENTO
+        Condividi questo evento
       </p>
       <div className="flex flex-wrap gap-3 justify-center">
         {/* Copia link */}
@@ -57,7 +58,7 @@ export default function QRShare({ url, title }: Props) {
           fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
           cursor: 'pointer', transition: 'all 0.2s',
         }}>
-          {copied ? '✓ COPIATO!' : '🔗 COPIA LINK'}
+          {copied ? <><Check size={16} /> Link copiato</> : <><LinkSimple size={16} /> Copia link</>}
         </button>
 
         {/* Condividi */}
@@ -68,7 +69,7 @@ export default function QRShare({ url, title }: Props) {
           fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
           cursor: 'pointer',
         }}>
-          📤 CONDIVIDI
+          <ShareNetwork size={16} /> Condividi
         </button>
 
         {/* QR Code */}
@@ -79,7 +80,7 @@ export default function QRShare({ url, title }: Props) {
           fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
           cursor: 'pointer',
         }}>
-          ▦ QR CODE
+          <QrCode size={16} /> QR code
         </button>
       </div>
 
@@ -92,7 +93,7 @@ export default function QRShare({ url, title }: Props) {
         }}>
           <div style={{ background: '#111', border: '1px solid #222', borderRadius: 4, width: '100%', maxWidth: 340, padding: '2rem', textAlign: 'center' }}>
             <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: '#C9A84C', marginBottom: '1rem' }}>
-              QR CODE — {title.toUpperCase()}
+              {title}
             </p>
 
             <div style={{ background: '#111', padding: '1rem', borderRadius: 4, border: '1px solid #222', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
@@ -112,14 +113,14 @@ export default function QRShare({ url, title }: Props) {
                 color: '#F0EBE0', fontFamily: 'Cinzel, serif', fontSize: '0.65rem',
                 letterSpacing: '0.15em', cursor: 'pointer', opacity: qrImg ? 1 : 0.5,
               }}>
-                ↓ SCARICA PNG
+                Scarica PNG
               </button>
               <button onClick={() => { setShowQR(false); setQrImg(''); }} style={{
                 padding: '0.65rem 1.25rem', background: 'transparent', border: '1px solid #333',
                 color: '#7A6A58', fontFamily: 'Cinzel, serif', fontSize: '0.65rem',
                 letterSpacing: '0.15em', cursor: 'pointer',
               }}>
-                CHIUDI
+                Chiudi
               </button>
             </div>
           </div>

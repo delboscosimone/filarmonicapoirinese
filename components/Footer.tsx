@@ -9,7 +9,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <Image src="/logo-filarmonica.png" alt="Logo" width={44} height={44} style={{ mixBlendMode: 'screen' }} />
+              <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={40} height={44} />
               <div>
                 <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.7rem', letterSpacing: '0.2em', color: '#C9A84C' }}>
                   FILARMONICA POIRINESE
@@ -18,21 +18,22 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-muted text-sm leading-relaxed">
-              Filarmonica Poirinese A.P.S. è un'associazione culturale musicale con sede a Poirino (TO),
-              impegnata nella promozione della musica e della cultura sul territorio.
+              La banda di Poirino dal 1810. Suoniamo alle feste del paese, facciamo scuola di musica
+              e accogliamo chiunque voglia suonare con noi.
             </p>
           </div>
 
           {/* Links */}
           <div>
             <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: '#C9A84C' }} className="mb-4 uppercase">
-              Navigazione
+              Il sito
             </p>
             <ul className="flex flex-col gap-2">
               {[
                 ['Chi Siamo', '/#chi-siamo'],
                 ['La Bandina', '/#bandina'],
                 ['Attività', '/#attivita'],
+                ['Scuola di musica', '/#scuola'],
                 ['Galleria', '/galleria'],
                 ['Contatti', '/#contatti'],
               ].map(([label, href]) => (
@@ -76,7 +77,7 @@ export default function Footer() {
             </div>
 
             <div className="mt-6 flex items-center gap-3">
-              <Image src="/logo-bandina.png" alt="Bandina Poirinese" width={32} height={32} style={{ mixBlendMode: 'screen' }} />
+              <Image src="/logo-bandina-trasparente.png" alt="Bandina Poirinese" width={24} height={32} />
               <span className="text-muted text-xs" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.1em' }}>Bandina Poirinese</span>
             </div>
           </div>

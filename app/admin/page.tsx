@@ -204,7 +204,7 @@ export default function AdminPage() {
     <div className="min-h-screen flex items-center justify-center px-4" style={{background:'radial-gradient(ellipse at 50% 40%, #1a0505 0%, #080808 70%)'}}>
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-10">
-          <Image src="/logo-filarmonica.png" alt="Logo" width={72} height={72} className="mb-4 opacity-80" style={{mixBlendMode:'screen'}} />
+          <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={66} height={72} className="mb-4 opacity-80" />
           <p style={{fontFamily:'Cinzel,serif',fontSize:'0.7rem',letterSpacing:'0.3em',color:'#C9A84C'}}>ADMIN — FILARMONICA POIRINESE</p>
         </div>
         <form onSubmit={handleLogin} className="space-y-5">
@@ -228,7 +228,7 @@ export default function AdminPage() {
       <div className="bg-surface border-b border-border sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Image src="/logo-filarmonica.png" alt="Logo" width={28} height={28} style={{mixBlendMode:'screen'}} />
+            <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={26} height={28} />
             <span style={{fontFamily:'Cinzel,serif',fontSize:'0.65rem',letterSpacing:'0.2em',color:'#C9A84C'}}>PANNELLO ADMIN</span>
           </div>
           <div className="flex items-center gap-4">

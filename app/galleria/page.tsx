@@ -1,18 +1,25 @@
+import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import type { MediaSection } from '@/lib/types';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import Link from 'next/link';
+import Social from '@/components/Social';
+import CardEvento from '@/components/CardEvento';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Galleria',
+  description: 'Foto e video dei concerti, delle sfilate e delle feste della Filarmonica Poirinese.',
+  alternates: { canonical: 'https://www.filarmonicapoirinese.it/galleria' },
+};
 
 async function getMediaSections(): Promise<MediaSection[]> {
   try {
     const { data, error } = await supabase
-      .from('media_sections')
-      .select('*')
+      .from('media_sections').select('*')
       .eq('is_published', true)
-      .order('event_date', { ascending: false });
+      .order('event_date', { ascending: false, nullsFirst: false });
     if (error) return [];
     return (data ?? []) as MediaSection[];
   } catch {
@@ -20,171 +27,71 @@ async function getMediaSections(): Promise<MediaSection[]> {
   }
 }
 
-const typeLabel: Record<string, string> = {
-  foto: '📸 Foto',
-  video: '🎬 Video',
-  misto: '📸🎬 Foto & Video',
-};
-
-function formatDate(d?: string) {
-  if (!d) return null;
-  return new Date(d).toLocaleDateString('it-IT', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+function perAnno(sezioni: MediaSection[]) {
+  const gruppi = new Map<string, MediaSection[]>();
+  for (const s of sezioni) {
+    const anno = s.event_date ? s.event_date.slice(0, 4) : 'Altri eventi';
+    gruppi.set(anno, [...(gruppi.get(anno) ?? []), s]);
+  }
+  return [...gruppi.entries()];
 }
 
 export default async function GalleriaPage() {
-  const sections = await getMediaSections();
+  const sezioni = await getMediaSections();
+  const anni = perAnno(sezioni);
 
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-bg pt-24 pb-20">
-        {/* Header */}
-        <div
-          className="relative py-20 text-center overflow-hidden"
-          style={{ background: 'radial-gradient(ellipse at 50% 100%, #1a0505 0%, #080808 60%)' }}
-        >
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-[500px] h-[500px] rounded-full border border-red/5" />
-            <div className="w-[700px] h-[700px] rounded-full border border-red/5 absolute" />
+      <main className="min-h-screen bg-bg">
+        <header className="pt-32 pb-12 md:pt-40 md:pb-16 px-5"
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, #2a0707 0%, #080808 70%)' }}>
+          <div className="max-w-6xl mx-auto">
+            <h1 style={{ fontFamily: 'Playfair Display, serif', fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em',
+              fontSize: 'clamp(3rem, 10vw, 6.5rem)', color: '#F0EBE0' }}>
+              Galleria
+            </h1>
+            <p className="testo-corrente text-cream/70 mt-5">
+              Tutti i nostri eventi, anno per anno. Apri un evento per vedere le foto e i video.
+            </p>
+            {anni.length > 1 && (
+              <nav aria-label="Anni" className="mt-8 flex flex-wrap gap-2">
+                {anni.map(([anno]) => (
+                  <a key={anno} href={`#anno-${anno}`} className="chip">{anno}</a>
+                ))}
+              </nav>
+            )}
           </div>
-          <p className="section-label mb-3 relative z-10">Archivio Multimediale</p>
-          <h1
-            className="relative z-10"
-            style={{ fontFamily: 'Playfair Display, serif', fontSize: 'clamp(2.5rem, 6vw, 4rem)', color: '#F0EBE0' }}
-          >
-            Galleria
-          </h1>
-          <div className="divider-red mx-auto mt-4" />
-          <p
-            className="mt-6 text-cream/60 max-w-xl mx-auto px-4 relative z-10"
-            style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.1rem', fontStyle: 'italic' }}
-          >
-            Foto e video dei nostri concerti, sfilate ed eventi. Ogni momento vissuto insieme, da conservare.
-          </p>
-        </div>
+        </header>
 
-        {/* Media sections grid */}
-        <div className="max-w-6xl mx-auto px-6 mt-12">
-          {sections.length === 0 ? (
+        <div className="max-w-6xl mx-auto px-5 pb-20">
+          {sezioni.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-6xl mb-6">🎵</p>
-              <p
-                style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.5rem', color: '#F0EBE0' }}
-                className="mb-3"
-              >
-                La galleria è in aggiornamento
+              <p style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.6rem', color: '#F0EBE0' }} className="mb-3">
+                Stiamo caricando le foto
               </p>
-              <p className="text-muted" style={{ fontFamily: 'EB Garamond, serif' }}>
-                Presto saranno disponibili foto e video dei nostri eventi.
+              <p className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.1rem' }}>
+                Torna tra qualche giorno, oppure seguici sui social per le novità.
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {sections.map((s) => (
-                <Link
-                  key={s.id}
-                  href={`/media/${s.slug}`}
-                  className="group block bg-surface border border-border rounded-sm overflow-hidden card-hover"
-                >
-                  {/* Thumbnail */}
-                  <div
-                    className="relative overflow-hidden flex items-center justify-center"
-                    style={{ background: '#0a0a0a', aspectRatio: s.thumbnail_ratio ?? '16/9' }}
-                  >
-                    {s.thumbnail_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={s.thumbnail_url} alt={s.title} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-                    ) : (
-                      <div className="text-6xl opacity-40">
-                        {s.type === 'foto' ? '📸' : s.type === 'video' ? '🎬' : '🎵'}
-                      </div>
-                    )}
-                    {/* Type badge */}
-                    <div
-                      className="absolute top-3 left-3 px-2 py-1 rounded-sm text-xs"
-                      style={{
-                        background: 'rgba(8,8,8,0.85)',
-                        fontFamily: 'Cinzel, serif',
-                        letterSpacing: '0.05em',
-                        color: '#C9A84C',
-                      }}
-                    >
-                      {typeLabel[s.type] ?? s.type}
-                    </div>
-                    {/* Links count */}
-                    {s.links?.length > 0 && (
-                      <div
-                        className="absolute top-3 right-3 px-2 py-1 rounded-sm text-xs"
-                        style={{
-                          background: '#B22222',
-                          fontFamily: 'Cinzel, serif',
-                          color: '#F0EBE0',
-                        }}
-                      >
-                        {s.links.length} link{s.links.length > 1 ? 's' : ''}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-5">
-                    {s.event_date && (
-                      <p
-                        className="text-xs mb-2"
-                        style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.1em', color: '#C9A84C' }}
-                      >
-                        {formatDate(s.event_date)}
-                      </p>
-                    )}
-                    <h3
-                      style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.2rem', color: '#F0EBE0' }}
-                      className="mb-2 group-hover:text-red-light transition-colors"
-                    >
-                      {s.title}
-                    </h3>
-                    {s.description && (
-                      <p className="text-muted text-sm line-clamp-2" style={{ fontFamily: 'EB Garamond, serif' }}>
-                        {s.description}
-                      </p>
-                    )}
-                    <p
-                      className="mt-4 text-xs"
-                      style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.1em', color: '#B22222' }}
-                    >
-                      Apri →
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            anni.map(([anno, eventi]) => (
+              <section key={anno} id={`anno-${anno}`} className="scroll-mt-20 pt-10">
+                <h2 className="flex items-baseline gap-4 mb-8 border-b border-border pb-3"
+                  style={{ fontFamily: 'Playfair Display, serif', fontSize: 'clamp(2rem, 5vw, 3rem)', color: '#C9A84C' }}>
+                  {anno}
+                  <span className="text-muted" style={{ fontFamily: 'EB Garamond, serif', fontSize: '1.05rem' }}>
+                    {eventi.length} {eventi.length === 1 ? 'evento' : 'eventi'}
+                  </span>
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+                  {eventi.map(e => <CardEvento key={e.id} evento={e} />)}
+                </div>
+              </section>
+            ))
           )}
-        </div>
-
-        {/* Social links */}
-        <div className="max-w-4xl mx-auto px-6 mt-16 text-center">
-          <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-10" />
-          <p className="section-label mb-4">Seguici anche su</p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="https://www.facebook.com/p/Filarmonica-Poirinese-100066956124543/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline"
-            >
-              📘 Facebook
-            </a>
-            <a
-              href="https://www.instagram.com/filarmonicapoirinese/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline"
-            >
-              📷 Instagram
-            </a>
+          <div className="mt-20 pt-12 border-t border-border">
+            <Social />
           </div>
         </div>
       </main>

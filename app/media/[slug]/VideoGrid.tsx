@@ -127,7 +127,7 @@ export default function VideoGrid({ links }: Props) {
                   fontSize: '0.6rem', letterSpacing: '0.15em',
                 }}
               >
-                ✕ CHIUDI
+                Chiudi
               </button>
             </div>
 
@@ -154,7 +154,7 @@ export default function VideoGrid({ links }: Props) {
               fontFamily: 'EB Garamond, serif', fontStyle: 'italic',
               color: '#7A6A58', fontSize: '0.85rem',
             }}>
-              Clicca fuori dal video per chiudere · Usa ⛶ per il vero schermo intero
+              Tocca fuori dal video per chiuderlo
             </p>
           </div>
         </div>
