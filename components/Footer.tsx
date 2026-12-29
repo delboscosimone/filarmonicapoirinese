@@ -1,101 +1,77 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import Social from '@/components/Social';
+import Tiranti from '@/components/Tiranti';
+import { GraduationCap, MusicNotes, Images, CalendarStar, ChatCircleDots, UsersThree } from '@phosphor-icons/react/dist/ssr';
+
+// Voci del menù (barra in alto e menù in basso della Navbar), nell'ordine della home (ORDINE_HOME).
+// Stanno qui e non in Navbar.tsx perché un componente server non può leggere dati da un modulo 'use client'.
+// soloTelefono («Scrivici»): menù in basso e barra in alto fino a 1023 px; da 1024 px c'è il pulsante «Voglio suonare».
+// soloPC («Chi siamo»): solo nella barra in alto da 1024 px; le 5 celle del menù in basso restano quelle.
+export const VOCI = [
+  { href: '/#scuola',   id: 'scuola',   label: 'Scuola',   Icona: GraduationCap },
+  { href: '/#bandina',  id: 'bandina',  label: 'Bandina',  Icona: MusicNotes },
+  { href: '/galleria',  id: 'galleria', label: 'Galleria', Icona: Images, grande: true },
+  { href: '/#attivita', id: 'attivita', label: 'Attività', Icona: CalendarStar },
+  { href: '/#chi-siamo', id: 'chi-siamo', label: 'Chi siamo', Icona: UsersThree, soloPC: true },
+  { href: '/#contatti', id: 'contatti', label: 'Scrivici', Icona: ChatCircleDots, soloTelefono: true },
+];
+
 
 export default function Footer() {
   return (
-    <footer className="bg-black border-t border-border mt-0">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          {/* Brand */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Image src="/logo-filarmonica-trasparente.png" alt="Logo" width={40} height={44} />
-              <div>
-                <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.7rem', letterSpacing: '0.2em', color: 'rgb(var(--c-oro))' }}>
-                  FILARMONICA POIRINESE
-                </p>
-                <p className="text-muted text-sm">Est. 1810</p>
-              </div>
-            </div>
-            <p className="text-muted text-sm leading-relaxed">
-              La banda di Poirino dal 1810. Suoniamo alle feste del paese, facciamo scuola di musica
-              e accogliamo chiunque voglia suonare con noi.
-            </p>
-          </div>
-
-          {/* Links */}
-          <div>
-            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: 'rgb(var(--c-oro))' }} className="mb-4 uppercase">
-              Il sito
-            </p>
-            <ul className="flex flex-col gap-2">
-              {[
-                ['Chi Siamo', '/#chi-siamo'],
-                ['La Bandina', '/#bandina'],
-                ['Attività', '/#attivita'],
-                ['Scuola di musica', '/#scuola'],
-                ['Galleria', '/galleria'],
-                ['Contatti', '/#contatti'],
-              ].map(([label, href]) => (
-                <li key={href}>
-                  <Link href={href} className="text-muted hover:text-cream text-sm transition-colors">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Social */}
-          <div>
-            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: 'rgb(var(--c-oro))' }} className="mb-4 uppercase">
-              Seguici
-            </p>
-            <div className="flex flex-col gap-3">
-              <a
-                href="https://www.facebook.com/p/Filarmonica-Poirinese-100066956124543/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-muted hover:text-cream text-sm transition-colors"
-              >
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-                Facebook
-              </a>
-              <a
-                href="https://www.instagram.com/filarmonicapoirinese/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-muted hover:text-cream text-sm transition-colors"
-              >
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
-                </svg>
-                Instagram
-              </a>
+    <>
+      <Tiranti />
+      <footer style={{ backgroundColor: 'color-mix(in srgb, rgb(var(--c-sfondo)) 75%, black)' }}>
+        <div className="contenitore py-14 md:py-[72px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div className="flex flex-col gap-4">
+              <Image src="/logo-filarmonica-trasparente.png" alt="" width={40} height={44} />
+              <p className="font-display font-extrabold text-[1.5rem] leading-tight text-cream">Filarmonica Poirinese A.P.S.</p>
+              <p className="piccolo font-normal text-muted max-w-[40ch]">
+                La banda di Poirino dal <span className="font-display font-semibold">1810</span>. Suoniamo alle feste del paese, facciamo scuola di musica e accogliamo chi vuole suonare con noi.
+              </p>
+              <p className="flex items-center gap-3 mt-2 piccolo font-normal text-muted">
+                <Image src="/logo-bandina-trasparente.png" alt="" width={24} height={32} />
+                Bandina Poirinese, la banda dei ragazzi
+              </p>
             </div>
 
-            <div className="mt-6 flex items-center gap-3">
-              <Image src="/logo-bandina-trasparente.png" alt="Bandina Poirinese" width={24} height={32} />
-              <span className="text-muted text-xs" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.1em' }}>Bandina Poirinese</span>
+            <div>
+              <h2 className="etichetta text-cream mb-2">In questo sito</h2>
+              <ul>
+                {VOCI.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link href={href}
+                      className="inline-flex items-center min-h-[44px] text-base text-muted hover:text-cream hover:underline underline-offset-4 transition-colors">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Social compatto />
+          </div>
+
+          <div className="mt-10 pt-6 flex flex-col md:flex-row md:justify-between gap-4 piccolo text-muted"
+            style={{ borderTop: '1px solid rgb(var(--c-crema) / 0.14)' }}>
+            <p>© <span className="font-display font-semibold">{new Date().getFullYear()}</span> Filarmonica Poirinese, Poirino (TO)</p>
+            <div className="md:text-right">
+              <p>Codice fiscale 94000100019</p>
+              <p>Sede: Via Paolo Gaidano 2, 10046 Poirino (TO)</p>
+              <a href="mailto:info@filarmonicapoirinese.it"
+                className="inline-flex items-center min-h-[44px] md:min-h-0 underline underline-offset-4 hover:text-cream">
+                info@filarmonicapoirinese.it
+              </a>
+              <Link href="/privacy"
+                className="inline-flex items-center min-h-[44px] md:min-h-0 ml-4 underline underline-offset-4 hover:text-cream">
+                Privacy
+              </Link>
             </div>
           </div>
         </div>
-
-        {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-muted text-xs" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.15em' }}>
-            © {new Date().getFullYear()} FILARMONICA POIRINESE — POIRINO (TO)
-          </p>
-          <p className="text-muted text-xs leading-relaxed text-center md:text-right">
-            Filarmonica Poirinese A.P.S.<br/>
-            Codice Fiscale: 94000100019<br/>
-            Sede: Via Paolo Gaidano 2, 10046 Poirino (TO)<br/>
-            Email: info@filarmonicapoirinese.it
-          </p>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

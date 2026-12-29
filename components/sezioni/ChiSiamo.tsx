@@ -1,4 +1,3 @@
-import { Columns, Scroll, MusicNotesSimple, MapPin } from '@phosphor-icons/react/dist/ssr';
 import { Paragrafi } from './Paragrafi';
 
 export interface ChiSiamoProps {
@@ -7,36 +6,32 @@ export interface ChiSiamoProps {
 }
 
 export const chiSiamoDefault: ChiSiamoProps = {
-  titolo: 'Più di 200 anni di musica',
-  testo: `La Filarmonica Poirinese è nata nel 1810 ed è una delle bande più antiche del Piemonte. Da allora non abbiamo mai smesso di suonare per Poirino.
-
-Nel 2010 abbiamo festeggiato i nostri primi duecento anni, insieme a tutte le generazioni di musicisti poirinesi che sono passate di qui.
-
-Oggi ci dirige il Maestro {direttore}. Suoniamo alle feste del paese, alle cerimonie civili e religiose e in concerto, e ci divertiamo ancora come il primo giorno.
-
-Siamo un'associazione di promozione sociale (A.P.S.) con sede a Poirino: chiunque ami la musica, giovane o meno giovane, qui trova posto.`,
+  titolo: 'Più di duecento anni di banda',
+  testo: `Siamo musicisti di ogni età: ci troviamo per provare, per suonare alle feste del paese e per stare insieme.`,
 };
 
 export default function ChiSiamo({ titolo, testo, direttore }: ChiSiamoProps & { direttore: string }) {
   const dati = [
-    { Icona: Columns, valore: '1810', label: 'l’anno in cui è nata la banda' },
-    { Icona: Scroll, valore: '200+', label: 'anni di storia' },
-    { Icona: MusicNotesSimple, valore: `M° ${direttore}`, label: 'direttore' },
-    { Icona: MapPin, valore: 'Poirino', label: 'provincia di Torino' },
+    { quando: '1810', cosa: 'nasce la banda a Poirino' },
+    { quando: '2010', cosa: 'festeggiamo i duecento anni' },
+    // un direttore salvato vuoto non lascia la frase a metà
+    ...(direttore.trim() ? [{ quando: 'Oggi', cosa: `ci dirige il Maestro ${direttore.trim()}` }] : []),
+    { quando: 'A.P.S.', cosa: 'associazione di promozione sociale a Poirino' },
   ];
   return (
-    <section id="chi-siamo" className="py-24 md:py-32 bg-surface relative overflow-hidden scroll-mt-16">
-      <div className="max-w-6xl mx-auto px-5 grid md:grid-cols-[1.2fr_1fr] gap-14 md:gap-20 items-start">
-        <div>
-          <h2 className="titolo-sezione mb-8">{titolo}</h2>
-          <Paragrafi testo={testo.replaceAll('{direttore}', direttore)} className="testo-corrente text-cream/85" />
+    <section id="chi-siamo" className="notte sezione">
+      <div className="contenitore lg:grid lg:grid-cols-12 lg:gap-12 lg:items-start">
+        <div className="lg:col-span-6">
+          <p className="etichetta text-gold">Chi siamo</p>
+          <h2 className="titolo-sezione">{titolo}</h2>
+          <Paragrafi testo={testo.replaceAll('{direttore}', direttore)} className="testo-corrente mt-4" />
         </div>
-        <dl className="grid grid-cols-2 gap-px bg-border border border-border rounded-md overflow-hidden md:mt-4">
-          {dati.map(({ Icona, valore, label }) => (
-            <div key={label} className="bg-bg p-6 flex flex-col gap-3">
-              <Icona size={34} weight="light" className="text-gold" aria-hidden="true" />
-              <dd style={{ fontFamily: 'var(--f-titoli)', fontSize: '1.35rem', color: 'rgb(var(--c-crema))', lineHeight: 1.2 }}>{valore}</dd>
-              <dt className="text-muted" style={{ fontFamily: 'var(--f-testo)', fontSize: '1rem' }}>{label}</dt>
+        {/* i fatti stanno qui, non nel paragrafo. Una griglia sola: la colonna delle date si allarga quanto «A.P.S.»; dd sulla linea di base della data */}
+        <dl className="mt-10 lg:mt-0 lg:col-start-7 lg:col-span-6 grid grid-cols-[minmax(6.5rem,max-content)_1fr] gap-x-4 gap-y-8 items-baseline">
+          {dati.map(({ quando, cosa }) => (
+            <div key={quando} className="contents">
+              <dt className="data-grande [overflow-wrap:normal]">{quando}</dt>
+              <dd className="text-cream/85 text-[1.0625rem] leading-normal">{cosa}</dd>
             </div>
           ))}
         </dl>
