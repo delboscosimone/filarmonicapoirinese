@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { getTemaPubblicato } from '@/lib/pagina';
-import { urlFontGoogle, variabiliTema } from '@/lib/tema';
+import { temaCompleto, temaDefault, variabiliTema } from '@/lib/tema';
+import { classiFont } from '@/lib/font';
 
-// viewport-fit=cover serve per il menù in basso sugli iPhone con la barra home
-export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#080808' };
+const DESCRIZIONE = 'La banda di Poirino dal 1810. Scuola di musica, Bandina per i ragazzi, foto e video delle nostre feste. Vieni a suonare con noi.';
+
+// viewport-fit=cover serve per il menù in basso sugli iPhone con la barra home; il colore della barra segue il tema
+export async function generateViewport(): Promise<Viewport> {
+  const sfondo = temaCompleto(await getTemaPubblicato()).coloreSfondo;
+  return { viewportFit: 'cover', themeColor: /^#[0-9a-f]{6}$/i.test(sfondo) ? sfondo : temaDefault.coloreSfondo };
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.filarmonicapoirinese.it'),
   title: {
-    default: 'Filarmonica Poirinese',
-    template: '%s — Filarmonica Poirinese',
+    default: 'Filarmonica Poirinese, la banda di Poirino dal 1810',
+    template: '%s | Filarmonica Poirinese',
   },
-  description: 'La Filarmonica Poirinese è una storica banda musicale di Poirino (TO), fondata nel 1810. Concerti, eventi, foto e video della tradizione musicale piemontese.',
+  description: DESCRIZIONE,
   keywords: ['filarmonica', 'poirino', 'banda musicale', 'concerti', 'piemonte', 'torino', 'musica', 'bandina poirinese', 'filarmonica poirinese'],
   authors: [{ name: 'Filarmonica Poirinese', url: 'https://www.filarmonicapoirinese.it' }],
   creator: 'Filarmonica Poirinese',
@@ -32,8 +38,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Filarmonica Poirinese',
-    description: 'Banda musicale di Poirino (TO) fondata nel 1810. Concerti, eventi, foto e video della tradizione musicale piemontese.',
+    title: 'Filarmonica Poirinese, la banda di Poirino dal 1810',
+    description: DESCRIZIONE,
     url: 'https://www.filarmonicapoirinese.it',
     siteName: 'Filarmonica Poirinese',
     locale: 'it_IT',
@@ -42,13 +48,13 @@ export const metadata: Metadata = {
       url: 'https://www.filarmonicapoirinese.it/og-image.jpg',
       width: 1200,
       height: 630,
-      alt: 'Filarmonica Poirinese — Banda musicale di Poirino dal 1810',
+      alt: 'Filarmonica Poirinese, la banda di Poirino dal 1810',
     }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Filarmonica Poirinese',
-    description: 'Banda musicale di Poirino (TO) fondata nel 1810.',
+    title: 'Filarmonica Poirinese, la banda di Poirino dal 1810',
+    description: DESCRIZIONE,
     images: ['https://www.filarmonicapoirinese.it/og-image.jpg'],
   },
 };
@@ -57,12 +63,18 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'MusicGroup',
   name: 'Filarmonica Poirinese',
-  description: 'Storica banda musicale di Poirino (TO) fondata nel 1810.',
+  legalName: 'Filarmonica Poirinese A.P.S.',
+  description: DESCRIZIONE,
   url: 'https://www.filarmonicapoirinese.it',
+  logo: 'https://www.filarmonicapoirinese.it/logo-filarmonica-trasparente.png',
+  image: 'https://www.filarmonicapoirinese.it/og-image.jpg',
+  email: 'info@filarmonicapoirinese.it',
   foundingDate: '1810',
   genre: 'Banda musicale',
   address: {
     '@type': 'PostalAddress',
+    streetAddress: 'Via Paolo Gaidano 2',
+    postalCode: '10046',
     addressLocality: 'Poirino',
     addressRegion: 'TO',
     addressCountry: 'IT',
@@ -76,17 +88,9 @@ const jsonLd = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Lo stile scelto nell'editor vale per tutte le pagine (galleria ed eventi compresi)
   const tema = await getTemaPubblicato();
-  const fontExtra = urlFontGoogle(tema);
   return (
-    <html lang="it" style={variabiliTema(tema) as React.CSSProperties}>
+    <html lang="it" className={classiFont} style={variabiliTema(tema) as React.CSSProperties}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;600;700&display=swap"
-          rel="stylesheet"
-        />
-        {fontExtra && <link href={fontExtra} rel="stylesheet" />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

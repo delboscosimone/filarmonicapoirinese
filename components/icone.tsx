@@ -1,10 +1,10 @@
-// Icone disegnate su misura per gli strumenti che Phosphor non ha (stesso tratto "light").
+// Icone disegnate su misura per gli strumenti che Phosphor non ha: tratto 1.125 su 24 = peso «light» di Phosphor.
 type P = { size?: number; className?: string };
 
 function Base({ size = 32, className, children }: P & { children: React.ReactNode }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      strokeWidth={1.125} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       {children}
     </svg>
   );
