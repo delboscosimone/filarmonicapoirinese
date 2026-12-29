@@ -1,130 +1,77 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { LinkSimple, ShareNetwork, QrCode, Check } from '@phosphor-icons/react/dist/ssr';
+import { ShareNetwork, Copy, Check, QrCode } from '@phosphor-icons/react/dist/ssr';
+import { temaDefault } from '@/lib/tema';
 
-interface Props {
-  url: string;
-  title: string;
-}
+// La libreria del QR vuole esadecimali: inchiostro notte su calce, dal tema di default (15:1, si legge anche stampato).
+const COLORI_QR = { dark: temaDefault.coloreSfondo, light: temaDefault.coloreTesto };
 
-export default function QRShare({ url, title }: Props) {
+export default function QRShare({ url }: { url: string }) {
   const [qrImg, setQrImg] = useState('');
-  const [showQR, setShowQR] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [puoCondividere, setPuoCondividere] = useState(false);
+  const [copiato, setCopiato] = useState(false);
+  const [copiaFallita, setCopiaFallita] = useState(false);
 
   useEffect(() => {
-    if (!showQR) return;
-    import('qrcode').then(QRCode => {
-      QRCode.default.toDataURL(url, {
-        width: 400, margin: 2,
-        color: { dark: '#C9A84C', light: '#111111' },
-      }).then((d: string) => setQrImg(d)).catch(() => {});
-    }).catch(() => {});
-  }, [showQR, url]);
+    setPuoCondividere(typeof navigator.share === 'function');
+    import('qrcode')
+      .then(QRCode => QRCode.default.toDataURL(url, { width: 640, margin: 4, color: COLORI_QR }))
+      .then(setQrImg)
+      .catch(() => {});
+  }, [url]);
 
-  function copyLink() {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  }
-
-  function downloadQR() {
-    if (!qrImg) return;
-    const a = document.createElement('a');
-    a.href = qrImg;
-    a.download = `qr-${title.toLowerCase().replace(/\s+/g, '-')}.png`;
-    a.click();
-  }
-
-  function share() {
-    if (navigator.share) {
-      navigator.share({ title, url }).catch(() => {});
-    } else {
-      copyLink();
+  async function copiaLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiaFallita(false);
+      setCopiato(true);
+      setTimeout(() => setCopiato(false), 2000);
+    } catch {
+      setCopiaFallita(true);
     }
   }
 
+  function scaricaQR() {
+    if (!qrImg) return;
+    const a = document.createElement('a');
+    a.href = qrImg;
+    a.download = `qr-${url.split('/').pop() || 'evento'}.png`;
+    a.click();
+  }
+
   return (
-    <div>
-      <p className="text-center mb-4" style={{ fontFamily: 'Cinzel, serif', fontSize: '0.6rem', letterSpacing: '0.25em', color: '#7A6A58' }}>
-        Condividi questo evento
-      </p>
-      <div className="flex flex-wrap gap-3 justify-center">
-        {/* Copia link */}
-        <button onClick={copyLink} style={{
-          display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-          padding: '0.7rem 1.4rem', border: '1px solid #333', borderRadius: '2px',
-          background: 'transparent', color: copied ? '#25D166' : '#7A6A58',
-          fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
-          cursor: 'pointer', transition: 'all 0.2s',
-        }}>
-          {copied ? <><Check size={16} /> Link copiato</> : <><LinkSimple size={16} /> Copia link</>}
-        </button>
-
-        {/* Condividi */}
-        <button onClick={share} style={{
-          display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-          padding: '0.7rem 1.4rem', border: '1px solid #C9A84C', borderRadius: '2px',
-          background: 'transparent', color: '#C9A84C',
-          fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
-          cursor: 'pointer',
-        }}>
-          <ShareNetwork size={16} /> Condividi
-        </button>
-
-        {/* QR Code */}
-        <button onClick={() => setShowQR(true)} style={{
-          display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-          padding: '0.7rem 1.4rem', border: '1px solid #B22222', borderRadius: '2px',
-          background: 'transparent', color: '#B22222',
-          fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.15em',
-          cursor: 'pointer',
-        }}>
-          <QrCode size={16} /> QR code
-        </button>
-      </div>
-
-      {/* QR Modal */}
-      {showQR && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-          zIndex: 9999, background: 'rgba(0,0,0,0.92)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem',
-        }}>
-          <div style={{ background: '#111', border: '1px solid #222', borderRadius: 4, width: '100%', maxWidth: 340, padding: '2rem', textAlign: 'center' }}>
-            <p style={{ fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.25em', color: '#C9A84C', marginBottom: '1rem' }}>
-              {title}
-            </p>
-
-            <div style={{ background: '#111', padding: '1rem', borderRadius: 4, border: '1px solid #222', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
-              {qrImg
-                ? <img src={qrImg} alt="QR" style={{ width: 180, height: 180 }} />
-                : <div style={{ width: 180, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7A6A58', fontSize: '0.7rem', fontFamily: 'Cinzel, serif' }}>GENERAZIONE...</div>
-              }
-            </div>
-
-            <p style={{ fontFamily: 'var(--f-testo)', fontStyle: 'italic', color: '#7A6A58', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
-              Scansiona per aprire questa pagina. Stampalo per condividerlo all&apos;evento.
-            </p>
-
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-              <button onClick={downloadQR} disabled={!qrImg} style={{
-                padding: '0.65rem 1.25rem', background: '#B22222', border: '1px solid #B22222',
-                color: '#F0EBE0', fontFamily: 'Cinzel, serif', fontSize: '0.65rem',
-                letterSpacing: '0.15em', cursor: 'pointer', opacity: qrImg ? 1 : 0.5,
-              }}>
-                Scarica PNG
-              </button>
-              <button onClick={() => { setShowQR(false); setQrImg(''); }} style={{
-                padding: '0.65rem 1.25rem', background: 'transparent', border: '1px solid #333',
-                color: '#7A6A58', fontFamily: 'Cinzel, serif', fontSize: '0.65rem',
-                letterSpacing: '0.15em', cursor: 'pointer',
-              }}>
-                Chiudi
-              </button>
-            </div>
-          </div>
+    <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <h2 className="titolo-blocco">Fallo vedere a chi c’era</h2>
+        <p className="testo-corrente mt-3">Manda il link a chi era in piazza, oppure mostra il QR dal telefono.</p>
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap gap-3 mt-6">
+          {puoCondividere && (
+            <button type="button" className="btn-scuro w-full sm:w-auto" onClick={() => navigator.share({ url }).catch(() => {})}>
+              <ShareNetwork size={20} aria-hidden="true" /> Condividi
+            </button>
+          )}
+          <button type="button" className="btn-outline w-full sm:w-auto" onClick={copiaLink}>
+            {copiato ? <Check size={20} aria-hidden="true" /> : <Copy size={20} aria-hidden="true" />}
+            {copiato ? 'Link copiato' : 'Copia link'}
+          </button>
+          {qrImg && (
+            <button type="button" className="btn-outline w-full sm:w-auto" onClick={scaricaQR}>
+              <QrCode size={20} aria-hidden="true" /> Scarica il QR
+            </button>
+          )}
         </div>
+        <p aria-live="polite" className="sr-only">{copiato ? 'Link copiato' : ''}</p>
+        {copiaFallita && (
+          <div className="mt-4">
+            <label htmlFor="link-evento" className="modulo-label">Non riesco a copiarlo: tieni premuto sul link e copialo tu.</label>
+            <input id="link-evento" readOnly value={url} className="modulo-input" onFocus={e => e.currentTarget.select()} />
+          </div>
+        )}
+      </div>
+      {qrImg && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={qrImg} alt="Codice QR per aprire questa pagina" width={160} height={160}
+          className="w-40 h-40 shrink-0 rounded-lg self-center" />
       )}
     </div>
   );

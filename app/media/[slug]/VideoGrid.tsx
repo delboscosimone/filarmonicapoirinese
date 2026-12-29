@@ -1,164 +1,109 @@
 'use client';
-import { useState } from 'react';
-import type { MediaLink } from '@/lib/types';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { Play, X } from '@phosphor-icons/react/dist/ssr';
 
-interface Props {
-  links: MediaLink[];
+export interface VideoYT {
+  id: string;
+  /** titolo accessibile (etichetta, oppure «Video N: titolo dell'evento») */
+  titolo: string;
+  /** etichetta scritta dall'admin, può essere vuota */
+  label: string;
 }
 
-function getYouTubeId(url: string): string | null {
-  try {
-    const u = new URL(url);
-    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
-    if (u.hostname.includes('youtube.com')) {
-      return u.searchParams.get('v') ?? u.pathname.split('/').pop() ?? null;
-    }
-  } catch {}
-  return null;
-}
+// Stessa griglia degli album in page.tsx: auto-fit, e stretta con 1 o 2 elementi
+const stileGriglia = (n: number): React.CSSProperties => ({
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
+  ...(n <= 2 ? { maxWidth: '40rem' } : {}),
+});
 
-export default function VideoGrid({ links }: Props) {
-  const [modalVideo, setModalVideo] = useState<{ id: string; label: string } | null>(null);
+/**
+ * Miniature dei video: l'iframe di YouTube entra nella pagina solo dopo il clic (privacy: prima nessun contatto con Google;
+ * la miniatura passa dall'ottimizzatore di Next, quindi la scarica il server). grande = una miniatura a tutta larghezza per riga.
+ */
+export default function VideoGrid({ video, grande = false }: { video: VideoYT[]; grande?: boolean }) {
+  const [aperto, setAperto] = useState<VideoYT | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const origine = useRef<HTMLElement | null>(null);
+  const [senzaHD, setSenzaHD] = useState<string[]>([]); // video senza maxresdefault (YouTube risponde 404): si ripiega su hqdefault
+
+  // <dialog> nativo: showModal rende inerte il resto della pagina. Esc chiude, ma non se il focus è dentro l'iframe
+  // di YouTube (i tasti vanno al suo documento): per questo c'è un secondo «Chiudi» dopo il video.
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d || !aperto) return;
+    if (!d.open) d.showModal();
+    const html = document.documentElement;
+    const prima = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => { html.style.overflow = prima; };
+  }, [aperto]);
+
+  function apri(v: VideoYT, el: HTMLElement) {
+    origine.current = el;
+    setAperto(v);
+  }
+
+  function chiudi() {
+    dialogRef.current?.close();
+  }
+
+  // scatta sia con Chiudi sia con Esc: smonta l'iframe (ferma il video) e riporta il focus sulla miniatura
+  function dopoChiusura() {
+    setAperto(null);
+    origine.current?.focus();
+  }
 
   return (
     <>
-      {/* Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-        gap: '0.75rem',
-      }}>
-        {links.map((link, i) => {
-          const ytId = getYouTubeId(link.url);
-          if (!ytId) return null;
-          const thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-
-          return (
-            <button
-              key={i}
-              onClick={() => setModalVideo({ id: ytId, label: link.label || '' })}
-              style={{
-                display: 'block', width: '100%', background: 'none',
-                border: '1px solid #222', borderRadius: '2px',
-                padding: 0, cursor: 'pointer', textAlign: 'left', overflow: 'hidden',
-              }}
-            >
-              {/* Thumbnail */}
-              <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', background: '#0d0d0d' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={thumb}
-                  alt={link.label || 'Video'}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                {/* Play overlay */}
-                <div style={{
-                  position: 'absolute', inset: 0,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: 'rgba(0,0,0,0.25)',
-                }}>
-                  <div style={{
-                    width: 52, height: 52, borderRadius: '50%',
-                    background: 'rgba(178,34,34,0.92)',
-                    boxShadow: '0 2px 12px rgba(0,0,0,0.5)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                      <path d="M8 5v14l11-7z"/>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Label */}
-              {link.label && (
-                <div style={{ padding: '0.5rem 0.6rem', borderTop: '1px solid #1a1a1a', background: '#0d0d0d' }}>
-                  <p style={{
-                    fontFamily: 'Cinzel, serif', fontSize: '0.55rem',
-                    letterSpacing: '0.08em', color: 'rgb(var(--c-oro))',
-                    margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  }}>
-                    {link.label}
-                  </p>
-                </div>
-              )}
+      <ul className={grande ? 'grid gap-10' : 'grid gap-4'} style={grande ? undefined : stileGriglia(video.length)}>
+        {video.map((v, i) => (
+          <li key={`${i}-${v.id}`}>
+            <button type="button" onClick={e => apri(v, e.currentTarget)} aria-label={`Guarda il video: ${v.titolo}`}
+              aria-haspopup="dialog" className="group block w-full text-left rounded-md">
+              <span className="relative block overflow-hidden rounded-md bg-surface" style={{ aspectRatio: '16/9' }}>
+                <Image src={`https://img.youtube.com/vi/${v.id}/${grande && !senzaHD.includes(v.id) ? 'maxresdefault' : 'hqdefault'}.jpg`} alt="" fill
+                  onError={() => grande && setSenzaHD(l => l.includes(v.id) ? l : [...l, v.id])}
+                  sizes={grande ? '(min-width: 1280px) 1104px, 100vw' : '(min-width: 640px) 33vw, 100vw'}
+                  className="card-evento-img object-cover" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className={`flex items-center justify-center rounded-full bg-red border-[3px] border-gold ${grande ? 'w-20 h-20' : 'w-14 h-14'}`}
+                    style={{ color: 'rgb(var(--t-calce))' }}>
+                    <Play size={grande ? 36 : 24} weight="fill" aria-hidden="true" />
+                  </span>
+                </span>
+              </span>
+              {v.label && <span className="block mt-2 font-semibold text-base leading-snug text-cream">{v.label}</span>}
             </button>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
+      <p className="piccolo text-muted mt-4">Avviando il video, YouTube (Google) riceve i tuoi dati.</p>
 
-      {/* Modal overlay */}
-      {modalVideo && (
-        <div
-          onClick={() => setModalVideo(null)}
-          style={{
-            position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-            zIndex: 9999,
-            background: 'rgba(0,0,0,0.92)',
-            display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center',
-            padding: '1rem',
-          }}
-        >
-          {/* Modal box — stopPropagation evita chiusura cliccando sul video */}
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '900px' }}
-          >
-            {/* Header */}
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              marginBottom: '0.75rem',
-            }}>
-              {modalVideo.label && (
-                <p style={{
-                  fontFamily: 'Cinzel, serif', fontSize: '0.7rem',
-                  letterSpacing: '0.15em', color: 'rgb(var(--c-oro))', margin: 0,
-                }}>
-                  {modalVideo.label}
-                </p>
-              )}
-              <button
-                onClick={() => setModalVideo(null)}
-                style={{
-                  marginLeft: 'auto', background: 'none', border: '1px solid #333',
-                  borderRadius: '2px', color: 'rgb(var(--c-crema))', cursor: 'pointer',
-                  padding: '0.3rem 0.8rem', fontFamily: 'Cinzel, serif',
-                  fontSize: '0.6rem', letterSpacing: '0.15em',
-                }}
-              >
-                Chiudi
+      <dialog ref={dialogRef} onClose={dopoChiusura} aria-labelledby="video-titolo"
+        onClick={e => { if (e.target === e.currentTarget) chiudi(); }}
+        className="notte w-[calc(100%-2rem)] max-w-[900px] max-h-[calc(100dvh-2rem)] m-auto p-0 bg-transparent text-cream backdrop:bg-black/90">
+        {aperto && (
+          <div className="p-1">
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <h2 id="video-titolo" className="titolo-card min-w-0 break-words">{aperto.titolo}</h2>
+              <button type="button" onClick={chiudi} className="btn-outline btn-piccolo shrink-0">
+                <X size={20} aria-hidden="true" /> Chiudi
               </button>
             </div>
-
-            {/* YouTube embed 16:9 */}
-            <div style={{
-              position: 'relative', paddingBottom: '56.25%', height: 0,
-              borderRadius: '2px', overflow: 'hidden',
-              border: '1px solid #333',
-            }}>
-              <iframe
-                src={`https://www.youtube.com/embed/${modalVideo.id}?autoplay=1&rel=0`}
-                title={modalVideo.label || 'Video'}
+            <div className="relative overflow-hidden rounded-md" style={{ aspectRatio: '16/9' }}>
+              <iframe src={`https://www.youtube-nocookie.com/embed/${aperto.id}?autoplay=1&rel=0`} title={aperto.titolo}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                allowFullScreen
-                style={{
-                  position: 'absolute', top: 0, left: 0,
-                  width: '100%', height: '100%', border: 'none',
-                }}
-              />
+                allowFullScreen className="absolute inset-0 w-full h-full border-0" />
             </div>
-
-            <p style={{
-              textAlign: 'center', marginTop: '0.75rem',
-              fontFamily: 'var(--f-testo)', fontStyle: 'italic',
-              color: 'rgb(var(--c-muted))', fontSize: '0.85rem',
-            }}>
-              Tocca fuori dal video per chiuderlo
-            </p>
+            <div className="flex justify-end mt-3">
+              <button type="button" onClick={chiudi} className="btn-outline btn-piccolo">
+                <X size={20} aria-hidden="true" /> Chiudi il video
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </>
   );
 }
