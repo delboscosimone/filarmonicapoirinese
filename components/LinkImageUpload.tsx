@@ -1,5 +1,12 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { Check, PencilSimple, Plus, WarningCircle, X } from '@phosphor-icons/react/dist/ssr';
+
+const ICONA_BTN = 'inline-flex items-center justify-center w-11 h-11 rounded-md text-muted hover:text-cream transition-colors';
+/** Chiude con Esc senza chiudere anche la finestra della sezione sotto. */
+function suEsc(chiudi: () => void) {
+  return (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); chiudi(); } };
+}
 
 interface Props {
   value: string;
@@ -33,7 +40,7 @@ export default function LinkImageUpload({ value, ratio, onChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const currentRatio = RATIOS.find(r => r.key === ratioKey)?.ratio ?? 4/3;
-  const HANDLE = 10;
+  const HANDLE = 22; // metà dell'area di presa (44px)
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; if (!file) return;
@@ -103,92 +110,86 @@ export default function LinkImageUpload({ value, ratio, onChange }: Props) {
       const canvas = document.createElement('canvas');
       canvas.width=outW; canvas.height=outH;
       canvas.getContext('2d')!.drawImage(img,crop.x*scale,crop.y*scale,crop.w*scale,crop.h*scale,0,0,outW,outH);
-      const blob = await new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('err')),'image/jpeg',0.8));
+      const blob = await new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Non riesco a preparare l’immagine.')),'image/jpeg',0.8));
       const fd = new FormData(); fd.append('file',blob,'preview.jpg');
       const r = await fetch('/api/upload',{method:'POST',body:fd});
       const json = await r.json();
-      if (!r.ok) throw new Error(json.error??'Errore');
+      if (!r.ok) throw new Error(json.error??'Caricamento non riuscito. Riprova.');
       onChange(json.url, ratioKey);
       setShowCrop(false);
-    } catch(e:unknown) { setError(e instanceof Error?e.message:'Errore upload'); }
+    } catch(e:unknown) { setError(e instanceof Error?e.message:'Caricamento non riuscito. Riprova.'); }
     setUploading(false);
   }
 
+  const chiudi = () => setShowCrop(false);
+
   return (
-    <div style={{ display:'inline-flex', alignItems:'center', gap:'6px' }}>
-      {/* Preview thumbnail */}
+    <div className="inline-flex flex-wrap items-center gap-2">
       {value && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={value} alt="preview" style={{ height:36, width:36, objectFit:'cover', borderRadius:2, border:'1px solid #333', cursor:'pointer' }} onClick={() => setShowCrop(true)} />
+        <img src={value} alt="Anteprima del link" className="h-11 w-11 object-cover rounded-md border border-border" />
       )}
 
-      {/* Upload button */}
-      <label style={{ display:'inline-flex', alignItems:'center', gap:'4px', padding:'0.3rem 0.6rem', border:'1px solid #333', borderRadius:2, cursor:'pointer', color:'#7A6A58', fontFamily:'Cinzel,serif', fontSize:'0.55rem', letterSpacing:'0.1em', whiteSpace:'nowrap' }}>
-        {value ? '✎ CAMBIA' : '+ ANTEPRIMA'}
-        <input type="file" accept="image/*" onChange={handleFile} style={{ display:'none' }} />
+      <label className="btn-outline btn-piccolo cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-gold focus-within:outline-offset-2">
+        {value ? <><PencilSimple size={18} aria-hidden /> Cambia l’anteprima</> : <><Plus size={18} aria-hidden /> Aggiungi un’anteprima</>}
+        <input type="file" accept="image/*" onChange={handleFile} className="sr-only" />
       </label>
 
-      {/* Crop Modal */}
       {showCrop && (
-        <div style={{ position:'fixed', top:0, left:0, width:'100vw', height:'100vh', zIndex:99999, background:'rgba(0,0,0,0.95)', display:'flex', alignItems:'flex-start', justifyContent:'center', padding:'1rem', overflowY:'auto' }}>
-          <div style={{ background:'#111', border:'1px solid #333', borderRadius:4, width:'100%', maxWidth:620, margin:'auto' }}>
-            <div style={{ padding:'1rem 1.5rem', borderBottom:'1px solid #222', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-              <p style={{ fontFamily:'Cinzel,serif', fontSize:'0.65rem', letterSpacing:'0.2em', color:'#C9A84C' }}>ANTEPRIMA LINK FOTO</p>
-              <button onClick={()=>setShowCrop(false)} style={{ background:'none', border:'none', color:'#7A6A58', cursor:'pointer', fontSize:'1.2rem' }}>✕</button>
+        <div className="fixed inset-0 z-[99999] bg-bg/95 flex items-start justify-center p-4 overflow-y-auto" onKeyDown={suEsc(chiudi)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="titolo-ritaglio-link" className="bg-surface border border-border rounded-md w-full max-w-[620px] m-auto">
+            <div className="px-6 py-2 border-b border-border flex justify-between items-center gap-3">
+              <h2 id="titolo-ritaglio-link" className="titolo-card">Anteprima del link alle foto</h2>
+              <button type="button" onClick={chiudi} aria-label="Chiudi" autoFocus className={ICONA_BTN}><X size={22} aria-hidden /></button>
             </div>
-            <div style={{ padding:'1.5rem' }}>
-              {/* Ratio */}
-              <div style={{ marginBottom:'1rem' }}>
-                <p style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', letterSpacing:'0.2em', color:'#C9A84C', marginBottom:'0.4rem' }}>FORMATO</p>
-                <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
+            <div className="p-6">
+              <div className="mb-4" role="group" aria-labelledby="formato-link">
+                <p id="formato-link" className="modulo-label">Formato</p>
+                <div className="flex gap-2 flex-wrap">
                   {RATIOS.map(r=>(
-                    <button key={r.key} type="button" onClick={()=>setRatioKey(r.key)} style={{
-                      padding:'0.25rem 0.6rem', fontFamily:'Cinzel,serif', fontSize:'0.6rem', letterSpacing:'0.1em',
-                      border: ratioKey===r.key?'1px solid #C9A84C':'1px solid #333',
-                      background: ratioKey===r.key?'rgba(201,168,76,0.15)':'transparent',
-                      color: ratioKey===r.key?'#C9A84C':'#7A6A58', cursor:'pointer', borderRadius:2,
-                    }}>{r.label}</button>
+                    <button key={r.key} type="button" onClick={()=>setRatioKey(r.key)} className="chip" aria-pressed={ratioKey===r.key}>{r.label}</button>
                   ))}
                 </div>
               </div>
 
-              {/* Crop area */}
-              <div ref={containerRef} style={{ position:'relative', width:'100%', background:'#000', borderRadius:2, overflow:'hidden', touchAction:'none' }}
+              <p className="text-muted piccolo mb-3">Trascina il riquadro per spostarlo e usa gli angoli per ridimensionarlo.</p>
+
+              <div ref={containerRef} className="relative w-full bg-bg rounded-md overflow-hidden touch-none"
                 onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img ref={imgRef} src={imgSrc} alt="crop" onLoad={onImgLoad}
-                  style={{ display:'block', width:'100%', height:'auto', userSelect:'none', pointerEvents:'none' }} />
-                <div style={{ position:'absolute', inset:0, background:'rgba(0,0,0,0.5)', pointerEvents:'none' }} />
+                <img ref={imgRef} src={imgSrc} alt="Immagine da ritagliare" onLoad={onImgLoad}
+                  className="block w-full h-auto select-none pointer-events-none" />
+                <div className="absolute inset-0 bg-bg/60 pointer-events-none" />
                 <div onPointerDown={e=>onPointerDown(e,'move')}
-                  style={{ position:'absolute', left:crop.x, top:crop.y, width:crop.w, height:crop.h, border:'2px solid #C9A84C', cursor:'grab', boxSizing:'border-box' }}>
-                  <div style={{ position:'absolute', inset:0, pointerEvents:'none', backgroundImage:'linear-gradient(rgba(201,168,76,0.2) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.2) 1px,transparent 1px)', backgroundSize:`${crop.w/3}px ${crop.h/3}px` }} />
+                  className={`absolute border-2 border-gold box-border ${dragging==='move'?'cursor-grabbing':'cursor-grab'}`}
+                  style={{ left:crop.x, top:crop.y, width:crop.w, height:crop.h }}>
+                  <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage:'linear-gradient(rgb(var(--c-oro) / 0.2) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--c-oro) / 0.2) 1px,transparent 1px)', backgroundSize:`${crop.w/3}px ${crop.h/3}px` }} />
                   {(['tl','tr','bl','br'] as const).map(c=>(
-                    <div key={c} onPointerDown={e=>{e.stopPropagation();onPointerDown(e,c);}} style={{
-                      position:'absolute', width:HANDLE*2, height:HANDLE*2, background:'#C9A84C', zIndex:10,
-                      cursor:c==='tl'||c==='br'?'nwse-resize':'nesw-resize',
-                      ...(c==='tl'?{top:-HANDLE,left:-HANDLE}:c==='tr'?{top:-HANDLE,right:-HANDLE}:c==='bl'?{bottom:-HANDLE,left:-HANDLE}:{bottom:-HANDLE,right:-HANDLE}),
-                    }} />
+                    // area da 44px per il dito, quadratino visibile da 16px
+                    <div key={c} onPointerDown={e=>{e.stopPropagation();onPointerDown(e,c);}}
+                      className={`absolute z-10 flex items-center justify-center ${c==='tl'||c==='br'?'cursor-nwse-resize':'cursor-nesw-resize'}`}
+                      style={{ width:HANDLE*2, height:HANDLE*2, ...(c==='tl'?{top:-HANDLE,left:-HANDLE}:c==='tr'?{top:-HANDLE,right:-HANDLE}:c==='bl'?{bottom:-HANDLE,left:-HANDLE}:{bottom:-HANDLE,right:-HANDLE}) }}>
+                      <span className="block w-4 h-4 bg-gold rounded-sm" />
+                    </div>
                   ))}
                 </div>
               </div>
 
-              {/* Preview */}
-              <div style={{ marginTop:'1rem' }}>
-                <p style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', letterSpacing:'0.2em', color:'#C9A84C', marginBottom:'0.4rem' }}>ANTEPRIMA</p>
-                <canvas ref={canvasRef} style={{
-                  display:'block', border:'1px solid #333', borderRadius:2,
+              <div className="mt-4">
+                <p className="modulo-label">Anteprima</p>
+                <canvas ref={canvasRef} aria-label="Anteprima del ritaglio" className="block border border-border rounded-md" style={{
                   width: currentRatio>=1 ? '180px' : `${120*currentRatio}px`,
                   height: currentRatio>=1 ? `${180/currentRatio}px` : '120px',
                 }} />
               </div>
 
-              {error && <p style={{ color:'#CC3333', fontFamily:'EB Garamond,serif', marginTop:'0.5rem', fontSize:'0.9rem' }}>{error}</p>}
+              {error && <p role="alert" className="manifesto modulo-errore rounded-md px-4 py-3 mt-4"><WarningCircle aria-hidden />{error}</p>}
 
-              <div style={{ marginTop:'1.5rem', display:'flex', gap:'0.75rem' }}>
-                <button type="button" onClick={confirmCrop} disabled={uploading} className="btn-red" style={{ opacity:uploading?0.7:1 }}>
-                  {uploading?'⏳ Caricamento...':'✓ Conferma'}
+              <div className="mt-6 flex gap-3 flex-wrap">
+                <button type="button" onClick={confirmCrop} disabled={uploading} className="btn-red disabled:opacity-60">
+                  {uploading?'Caricamento…':<><Check size={20} aria-hidden /> Conferma</>}
                 </button>
-                <button type="button" onClick={()=>setShowCrop(false)} className="btn-outline">Annulla</button>
+                <button type="button" onClick={chiudi} className="btn-outline">Annulla</button>
               </div>
             </div>
           </div>

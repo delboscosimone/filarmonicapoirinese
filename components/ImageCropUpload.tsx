@@ -1,5 +1,12 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { Check, Image as ImageIcon, LinkSimple, UploadSimple, WarningCircle, X } from '@phosphor-icons/react/dist/ssr';
+
+const ICONA_BTN = 'inline-flex items-center justify-center w-11 h-11 rounded-md text-muted hover:text-cream transition-colors';
+/** Chiude con Esc senza chiudere anche la finestra della sezione sotto. */
+function suEsc(chiudi: () => void) {
+  return (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); chiudi(); } };
+}
 
 interface Props {
   value: string;
@@ -67,7 +74,7 @@ export default function ImageCropUpload({ value, onChange, onRatioChange }: Prop
 
   useEffect(() => { if (displaySize.w && displaySize.h) initCrop(currentRatio); }, [displaySize, ratioKey]);
 
-  const HANDLE = 12;
+  const HANDLE = 22; // metà dell'area di presa (44px)
   function getPos(e: React.PointerEvent) {
     const r = containerRef.current!.getBoundingClientRect();
     return { mx: e.clientX - r.left, my: e.clientY - r.top };
@@ -112,119 +119,111 @@ export default function ImageCropUpload({ value, onChange, onRatioChange }: Prop
       const canvas = document.createElement('canvas');
       canvas.width=outW; canvas.height=outH;
       canvas.getContext('2d')!.drawImage(img,crop.x*scale,crop.y*scale,crop.w*scale,crop.h*scale,0,0,outW,outH);
-      const blob = await new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Canvas error')),'image/jpeg',QUALITY));
+      const blob = await new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Non riesco a preparare l’immagine.')),'image/jpeg',QUALITY));
       const fd = new FormData(); fd.append('file',blob,'thumbnail.jpg');
       const r = await fetch('/api/upload',{method:'POST',body:fd});
       const json = await r.json();
-      if (!r.ok) throw new Error(json.error??'Errore upload');
+      if (!r.ok) throw new Error(json.error??'Caricamento non riuscito. Riprova.');
       onChange(json.url);
-      onRatioChange?.(ratioKey); // ← emetti il ratio scelto
+      onRatioChange?.(ratioKey);
       setShowCrop(false);
-    } catch(e:unknown) { setError(e instanceof Error?e.message:'Errore upload'); }
+    } catch(e:unknown) { setError(e instanceof Error?e.message:'Caricamento non riuscito. Riprova.'); }
     setUploading(false);
   }
 
+  const formato = RATIOS.find(r=>r.key===ratioKey);
+  const chiudi = () => setShowCrop(false);
+
   return (
     <div>
-      <div style={{display:'flex',gap:'4px',marginBottom:'8px'}}>
+      <div className="flex flex-wrap gap-2 mb-2" role="group" aria-label="Da dove prendere l’immagine">
         {(['url','upload'] as const).map(m=>(
-          <button key={m} type="button" onClick={()=>setMode(m)} style={{
-            padding:'0.35rem 1rem',fontSize:'0.6rem',fontFamily:'Cinzel,serif',
-            letterSpacing:'0.15em',border:'1px solid #333',whiteSpace:'nowrap',
-            background:mode===m?'#B22222':'transparent',color:mode===m?'#F0EBE0':'#7A6A58',cursor:'pointer',
-          }}>{m==='url'?'🔗 URL':'📁 CARICA FILE'}</button>
+          <button key={m} type="button" onClick={()=>setMode(m)} className="chip" aria-pressed={mode===m}>
+            {m==='url'?<><LinkSimple size={18} aria-hidden /> Indirizzo</>:<><UploadSimple size={18} aria-hidden /> Carica un file</>}
+          </button>
         ))}
       </div>
 
       {mode==='url'?(
-        <input type="url" value={value} onChange={e=>onChange(e.target.value)} placeholder="https://..." className="admin-input w-full" />
+        <input type="url" value={value} onChange={e=>onChange(e.target.value)} placeholder="https://…"
+          aria-label="Indirizzo dell’immagine di copertina" className="modulo-input" />
       ):(
         <div>
-          <label style={{display:'flex',alignItems:'center',gap:'0.5rem',padding:'0.6rem 0.75rem',border:'1px dashed #444',cursor:'pointer',color:'#7A6A58',fontFamily:'EB Garamond,serif',fontSize:'0.9rem'}}>
-            <span>📁</span><span>Scegli immagine (JPG, PNG, WebP)</span>
-            <input type="file" accept="image/*" onChange={handleFile} style={{display:'none'}} />
+          <label className="btn-outline btn-piccolo cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-gold focus-within:outline-offset-2">
+            <ImageIcon size={20} aria-hidden /> Scegli un’immagine (JPG, PNG, WebP)
+            <input type="file" accept="image/*" onChange={handleFile} className="sr-only" />
           </label>
           {value&&(
-            <div style={{marginTop:'8px',display:'flex',alignItems:'center',gap:'8px'}}>
+            <div className="mt-2 flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={value} alt="preview" style={{width:60,height:60,objectFit:'contain',background:'#0a0a0a',borderRadius:2,border:'1px solid #333'}} />
-              <span style={{fontFamily:'Cinzel,serif',letterSpacing:'0.05em',color:'#7A6A58',fontSize:'0.75rem'}}>Immagine caricata ✓</span>
+              <img src={value} alt="Copertina caricata" className="w-[60px] h-[60px] object-contain bg-bg rounded-md border border-border" />
+              <span className="piccolo text-muted inline-flex items-center gap-1"><Check size={16} aria-hidden /> Immagine caricata</span>
             </div>
           )}
         </div>
       )}
 
       {showCrop&&(
-        <div style={{position:'fixed',top:0,left:0,width:'100vw',height:'100vh',zIndex:9999,background:'rgba(0,0,0,0.95)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'1rem',overflowY:'auto'}}>
-          <div style={{background:'#111',border:'1px solid #333',borderRadius:4,width:'100%',maxWidth:680,margin:'auto'}}>
-            <div style={{padding:'1rem 1.5rem',borderBottom:'1px solid #222',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-              <p style={{fontFamily:'Cinzel,serif',fontSize:'0.7rem',letterSpacing:'0.2em',color:'#C9A84C'}}>RITAGLIA IMMAGINE</p>
-              <button onClick={()=>setShowCrop(false)} style={{background:'none',border:'none',color:'#7A6A58',cursor:'pointer',fontSize:'1.2rem'}}>✕</button>
+        <div className="fixed inset-0 z-[9999] bg-bg/95 flex items-start justify-center p-4 overflow-y-auto" onKeyDown={suEsc(chiudi)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="titolo-ritaglio-copertina" className="bg-surface border border-border rounded-md w-full max-w-[680px] m-auto">
+            <div className="px-6 py-2 border-b border-border flex justify-between items-center gap-3">
+              <h2 id="titolo-ritaglio-copertina" className="titolo-card">Ritaglia l’immagine</h2>
+              <button type="button" onClick={chiudi} aria-label="Chiudi" autoFocus className={ICONA_BTN}><X size={22} aria-hidden /></button>
             </div>
-            <div style={{padding:'1.5rem'}}>
-              {/* Ratio selector */}
-              <div style={{marginBottom:'1rem'}}>
-                <p style={{fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.2em',color:'#C9A84C',marginBottom:'0.5rem'}}>FORMATO CARD</p>
-                <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
+            <div className="p-6">
+              <div className="mb-4" role="group" aria-labelledby="formato-copertina">
+                <p id="formato-copertina" className="modulo-label">Formato della card</p>
+                <div className="flex gap-2 flex-wrap">
                   {RATIOS.map(r=>(
-                    <button key={r.key} type="button" onClick={()=>setRatioKey(r.key)} style={{
-                      padding:'0.3rem 0.8rem',fontFamily:'Cinzel,serif',fontSize:'0.65rem',letterSpacing:'0.1em',
-                      border:ratioKey===r.key?'1px solid #C9A84C':'1px solid #333',
-                      background:ratioKey===r.key?'rgba(201,168,76,0.15)':'transparent',
-                      color:ratioKey===r.key?'#C9A84C':'#7A6A58',cursor:'pointer',borderRadius:2,
-                    }}>
-                      {r.label}
-                      <span style={{fontSize:'0.5rem',display:'block',marginTop:'1px',opacity:0.7}}>{r.desc}</span>
+                    <button key={r.key} type="button" onClick={()=>setRatioKey(r.key)} className="chip" aria-pressed={ratioKey===r.key}>
+                      {r.label} <span className="font-normal">{r.desc}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              <p style={{fontFamily:'EB Garamond,serif',fontStyle:'italic',color:'#7A6A58',fontSize:'0.85rem',marginBottom:'0.75rem'}}>
-                Trascina · usa gli angoli per ridimensionare
-              </p>
+              <p className="text-muted piccolo mb-3">Trascina il riquadro per spostarlo e usa gli angoli per ridimensionarlo.</p>
 
-              <div ref={containerRef} style={{position:'relative',width:'100%',background:'#000',borderRadius:2,overflow:'hidden',touchAction:'none'}}
+              <div ref={containerRef} className="relative w-full bg-bg rounded-md overflow-hidden touch-none"
                 onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img ref={imgRef} src={imgDataUrl} alt="crop" onLoad={onImgLoad}
-                  style={{display:'block',width:'100%',height:'auto',userSelect:'none',pointerEvents:'none'}} />
-                <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.5)',pointerEvents:'none'}} />
+                <img ref={imgRef} src={imgDataUrl} alt="Immagine da ritagliare" onLoad={onImgLoad}
+                  className="block w-full h-auto select-none pointer-events-none" />
+                <div className="absolute inset-0 bg-bg/60 pointer-events-none" />
                 <div onPointerDown={e=>onPointerDown(e,'move')}
-                  style={{position:'absolute',left:crop.x,top:crop.y,width:crop.w,height:crop.h,border:'2px solid #C9A84C',cursor:dragging==='move'?'grabbing':'grab',boxSizing:'border-box',background:'transparent'}}>
-                  <div style={{position:'absolute',inset:0,pointerEvents:'none',backgroundImage:'linear-gradient(rgba(201,168,76,0.25) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.25) 1px,transparent 1px)',backgroundSize:`${crop.w/3}px ${crop.h/3}px`}} />
+                  className={`absolute border-2 border-gold box-border ${dragging==='move'?'cursor-grabbing':'cursor-grab'}`}
+                  style={{left:crop.x,top:crop.y,width:crop.w,height:crop.h}}>
+                  <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:'linear-gradient(rgb(var(--c-oro) / 0.25) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--c-oro) / 0.25) 1px,transparent 1px)',backgroundSize:`${crop.w/3}px ${crop.h/3}px`}} />
                   {(['tl','tr','bl','br'] as const).map(c=>(
-                    <div key={c} onPointerDown={e=>{e.stopPropagation();onPointerDown(e,c);}} style={{
-                      position:'absolute',width:HANDLE*2,height:HANDLE*2,background:'#C9A84C',zIndex:10,
-                      cursor:c==='tl'||c==='br'?'nwse-resize':'nesw-resize',
-                      ...(c==='tl'?{top:-HANDLE,left:-HANDLE}:c==='tr'?{top:-HANDLE,right:-HANDLE}:c==='bl'?{bottom:-HANDLE,left:-HANDLE}:{bottom:-HANDLE,right:-HANDLE}),
-                    }} />
+                    // area da 44px per il dito, quadratino visibile da 16px
+                    <div key={c} onPointerDown={e=>{e.stopPropagation();onPointerDown(e,c);}}
+                      className={`absolute z-10 flex items-center justify-center ${c==='tl'||c==='br'?'cursor-nwse-resize':'cursor-nesw-resize'}`}
+                      style={{width:HANDLE*2,height:HANDLE*2,...(c==='tl'?{top:-HANDLE,left:-HANDLE}:c==='tr'?{top:-HANDLE,right:-HANDLE}:c==='bl'?{bottom:-HANDLE,left:-HANDLE}:{bottom:-HANDLE,right:-HANDLE})}}>
+                      <span className="block w-4 h-4 bg-gold rounded-sm" />
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <div style={{marginTop:'1rem',display:'flex',gap:'1rem',alignItems:'flex-start',flexWrap:'wrap'}}>
+              <div className="mt-4 flex gap-4 items-start flex-wrap">
                 <div>
-                  <p style={{fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.2em',color:'#C9A84C',marginBottom:'0.4rem'}}>ANTEPRIMA CARD</p>
-                  <canvas ref={canvasRef} style={{
-                    display:'block',border:'1px solid #333',borderRadius:2,
+                  <p className="modulo-label">Anteprima della card</p>
+                  <canvas ref={canvasRef} aria-label="Anteprima del ritaglio" className="block border border-border rounded-md" style={{
                     width:currentRatio>=1?`${Math.min(200,200*currentRatio)}px`:`${Math.max(80,120*currentRatio)}px`,
                     height:currentRatio>=1?`${Math.min(200,200/currentRatio)}px`:'120px',
                   }} />
                 </div>
-                <div style={{flex:1,paddingTop:'1.5rem'}}>
-                  <p style={{fontFamily:'EB Garamond,serif',color:'#7A6A58',fontSize:'0.85rem',lineHeight:1.6}}>
-                    La card in galleria avrà proporzioni <strong style={{color:'#C9A84C'}}>{RATIOS.find(r=>r.key===ratioKey)?.label}</strong> ({RATIOS.find(r=>r.key===ratioKey)?.desc}).
-                  </p>
-                </div>
+                <p className="flex-1 pt-8 text-muted piccolo min-w-[160px]">
+                  In galleria la card sarà <strong className="text-cream">{formato?.label}</strong> ({formato?.desc.toLowerCase()}).
+                </p>
               </div>
 
-              {error&&<p style={{color:'#CC3333',fontFamily:'EB Garamond,serif',marginTop:'0.5rem'}}>{error}</p>}
-              <div style={{marginTop:'1.5rem',display:'flex',gap:'0.75rem'}}>
-                <button type="button" onClick={confirmCrop} disabled={uploading} className="btn-red" style={{opacity:uploading?0.7:1}}>
-                  {uploading?'⏳ Caricamento...':'✓ Conferma e carica'}
+              {error&&<p role="alert" className="manifesto modulo-errore rounded-md px-4 py-3 mt-4"><WarningCircle aria-hidden />{error}</p>}
+              <div className="mt-6 flex gap-3 flex-wrap">
+                <button type="button" onClick={confirmCrop} disabled={uploading} className="btn-red disabled:opacity-60">
+                  {uploading?'Caricamento…':<><Check size={20} aria-hidden /> Conferma e carica</>}
                 </button>
-                <button type="button" onClick={()=>setShowCrop(false)} className="btn-outline">Annulla</button>
+                <button type="button" onClick={chiudi} className="btn-outline">Annulla</button>
               </div>
             </div>
           </div>

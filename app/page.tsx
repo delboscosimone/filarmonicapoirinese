@@ -25,5 +25,7 @@ async function getDatiSito(): Promise<DatiSito> {
 export default async function HomePage() {
   const [pagina, dati] = await Promise.all([getPaginaPubblicata(), getDatiSito()]);
   // Finché nessuno pubblica dall'editor, la homepage è quella di partenza
-  return <Render config={config} data={(pagina as typeof datiIniziali | null) ?? datiIniziali} metadata={dati as unknown as Record<string, unknown>} />;
+  const data = (pagina as typeof datiIniziali | null) ?? datiIniziali;
+  // Il tema serve alla Sezione «Colore a scelta» per scegliere il testo che si legge
+  return <Render config={config} data={data} metadata={{ ...dati, tema: data.root?.props } as unknown as Record<string, unknown>} />;
 }

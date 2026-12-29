@@ -5,11 +5,24 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useSearchParams } from 'next/navigation';
 import { Puck, createUsePuck, type Data } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
-import { config, datiIniziali, type DatiSito } from '@/components/editor/config';
+import { config as configSito, datiIniziali, type DatiSito } from '@/components/editor/config';
+import { CampoLeggibilita } from '@/components/editor/leggibilita';
 import { dizionario } from '@/components/editor/dizionario';
 import type { BandinaContact, MediaSection } from '@/lib/types';
 import { defaultSettings } from '@/lib/types';
 import { CHIAVE_BOZZA, CHIAVE_PAGINA } from '@/lib/pagina-chiavi';
+import { migraPagina } from '@/lib/pagina';
+
+// Il controllo di leggibilità si aggiunge solo qui: usa il runtime di Puck, che la homepage non deve scaricare
+const config: typeof configSito = {
+  ...configSito,
+  root: {
+    ...configSito.root,
+    fields: Object.fromEntries(Object.entries(configSito.root?.fields ?? {}).flatMap(([k, v]) => k === 'coloreBandina'
+      ? [[k, v], ['leggibilita', { type: 'custom', label: 'Controllo leggibilità', render: CampoLeggibilita }]]
+      : [[k, v]])) as NonNullable<typeof configSito.root>['fields'],
+  },
+};
 
 const usePuckEditor = createUsePuck<typeof config>();
 
@@ -17,6 +30,8 @@ const DISPOSITIVI = [
   { width: 1366, height: 'auto' as const, label: 'PC', icon: 'Monitor' as const },
   { width: 820, height: 1180, label: 'Tablet', icon: 'Tablet' as const },
   { width: 390, height: 844, label: 'Telefono', icon: 'Smartphone' as const },
+  // Il telefono più piccolo comune: qui si vede se i pulsanti dell'Apertura restano nel primo schermo
+  { width: 360, height: 640, label: 'Telefono piccolo', icon: 'Smartphone' as const },
 ];
 
 type StatoSalvataggio = 'pronto' | 'modificato' | 'salvo' | 'salvato' | 'errore';
@@ -39,6 +54,8 @@ function Editor() {
   const naviga = useSearchParams().get('modo') === 'naviga';
   const [stato, setStato] = useState<'carico' | 'login' | 'pronto' | 'errore'>('carico');
   const [dati, setDati] = useState<Data>(datiIniziali as Data);
+  // Tema attuale della bozza, passato ai blocchi in metadata (la Sezione «Colore a scelta» sceglie il testo leggibile)
+  const [tema, setTema] = useState<Record<string, unknown> | undefined>(datiIniziali.root.props as Record<string, unknown>);
   const [pubblicata, setPubblicata] = useState<Data | null>(null);
   const [dSito, setDSito] = useState<DatiSito>({ eventi: [], contatti: [], direttore: defaultSettings.direttore });
   const [salvataggio, setSalvataggio] = useState<StatoSalvataggio>('pronto');
@@ -67,9 +84,11 @@ function Editor() {
           .sort((a, b) => (b.event_date ?? '').localeCompare(a.event_date ?? ''))
           .slice(0, 3);
         setDSito({ eventi, contatti: (s.bandina_contacts as BandinaContact[]) ?? [], direttore: s.direttore ?? defaultSettings.direttore });
-        const pub = s[CHIAVE_PAGINA]?.content ? s[CHIAVE_PAGINA] as Data : null;
+        // Pagine salvate prima del rebranding: testi, ordine e tema di partenza diventano quelli nuovi
+        const pub = s[CHIAVE_PAGINA]?.content ? migraPagina(s[CHIAVE_PAGINA] as Data) : null;
         setPubblicata(pub);
-        setDati((s[CHIAVE_BOZZA]?.content ? s[CHIAVE_BOZZA] : pub ?? datiIniziali) as Data);
+        const iniziale = s[CHIAVE_BOZZA]?.content ? migraPagina(s[CHIAVE_BOZZA] as Data) : pub ?? (datiIniziali as Data);
+        setDati(iniziale); setTema(iniziale.root?.props);
         setStato('pronto');
       } catch {
         setStato('errore');
@@ -86,6 +105,7 @@ function Editor() {
 
   const onChange = useCallback((d: Data) => {
     ultimi.current = d;
+    setTema(t => (JSON.stringify(t) === JSON.stringify(d.root?.props) ? t : d.root?.props));
     setSalvataggio('modificato');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => salvaBozza(d), 1500);
@@ -118,7 +138,7 @@ function Editor() {
     clearTimeout(timer.current);
     try {
       await salva({ [CHIAVE_BOZZA]: base });
-      setDati(base); setChiave(k => k + 1); setSalvataggio('pronto');
+      setDati(base); setTema(base.root?.props); setChiave(k => k + 1); setSalvataggio('pronto');
     } catch {
       setAvviso('Non sono riuscito a scartare la bozza. Riprova.');
     }
@@ -134,12 +154,12 @@ function Editor() {
   };
 
   return (
-    <div className={`editor-ui${naviga ? ' editor-naviga' : ''}`}>
+    <div className="editor-ui">
       <Puck
         key={chiave}
         config={config}
         data={dati}
-        metadata={dSito as unknown as Record<string, unknown>}
+        metadata={{ ...dSito, tema } as unknown as Record<string, unknown>}
         onChange={onChange}
         onPublish={pubblica}
         dictionary={dizionario}
